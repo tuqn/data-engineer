@@ -1,0 +1,16 @@
+taxi_rides_ny:
+  target: dev
+  outputs:
+    dev: &duck
+      type: duckdb
+      path: /data/taxi_rides_ny.duckdb
+      schema: dev
+      threads: 2
+      config_options:            # đặt lúc mở kết nối, không đổi được giữa chừng
+        memory_limit: 2500MB
+        threads: 4
+        temp_directory: /data/tmp
+        preserve_insertion_order: false
+    prod:
+      <<: *duck
+      schema: prod

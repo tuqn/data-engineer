@@ -1,0 +1,18 @@
+name: ci
+on: [pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: root, POSTGRES_PASSWORD: root, POSTGRES_DB: ny_taxi }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U root" --health-interval 3s --health-retries 20
+    env:
+      PG_DSN: postgresql://root:root@localhost:5432/ny_taxi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --no-project --python 3.12 --with click,pyarrow,pytest,"psycopg[binary]" pytest 09-ship -q
+      - run: docker build -f 09-ship/Dockerfile -t taxi-ingest .

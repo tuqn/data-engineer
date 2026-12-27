@@ -1,0 +1,134 @@
+# Lab Data Engineering Zoomcamp, chạy hoàn toàn local.
+# Mặc định chỉ bật lab + postgres. Stack nặng bật theo profile, tắt xong mới bật cái khác:
+#   docker compose --profile kestra up -d      -> http://localhost:18080
+#   docker compose --profile stream up -d      -> http://localhost:18081 (Flink UI)
+#   docker compose --profile cloud up -d       -> giả lập GCS cho Terraform
+name: dezoomcamp
+
+services:
+  lab:
+    build: ./lab
+    image: de-lab
+    init: true
+    mem_limit: 4g
+    environment:
+      DBT_PROFILES_DIR: "."
+      DBT_TARGET_PATH: /data/dbt/target      # ghi vào volume: bind mount Windows chậm với nhiều file nhỏ
+      DBT_LOG_PATH: /data/dbt/logs
+      DBT_PACKAGES: /data/dbt/packages
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      RUNTIME__DLTHUB_TELEMETRY: "false"
+      TELEMETRY_OPTOUT: "true"
+      KESTRA_URL: http://kestra:8080
+    volumes:
+      - .:/work
+      - lab-data:/data          # dữ liệu nặng nằm trong volume, nhanh hơn bind mount trên Windows
+    ports:
+      - "127.0.0.1:4040:4040"   # Spark UI
+      - "127.0.0.1:8501:8501"   # Streamlit
+      - "127.0.0.1:18580:8080"  # dbt docs
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root   # chỉ dùng cho lab local
+      POSTGRES_DB: ny_taxi
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./infra/postgres-init:/docker-entrypoint-initdb.d:ro
+      - .:/work:ro
+      - lab-data:/data:ro
+    ports:
+      - "127.0.0.1:15432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d ny_taxi"]
+      interval: 3s
+      retries: 20
+
+  kestra:
+    profiles: [kestra]
+    image: kestra/kestra:v1.1
+    user: root
+    command: server standalone
+    mem_limit: 2g
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes:
+      - kestra-data:/app/storage
+    environment:
+      KESTRA_CONFIGURATION: |
+        datasources:
+          postgres:
+            url: jdbc:postgresql://postgres:5432/kestra
+            driverClassName: org.postgresql.Driver
+            username: root
+            password: root
+        kestra:
+          server:
+            basicAuth:
+              username: "admin@kestra.io"
+              password: Admin1234!
+          repository: { type: postgres }
+          queue: { type: postgres }
+          storage:
+            type: local
+            local: { basePath: /app/storage }
+          url: http://localhost:18080/
+    ports:
+      - "127.0.0.1:18080:8080"
+
+  redpanda:
+    profiles: [stream]
+    image: redpandadata/redpanda:v25.3.9
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --overprovisioned
+      - --node-id=1
+      - --kafka-addr=PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:29092,OUTSIDE://localhost:19092
+    ports:
+      - "127.0.0.1:19092:9092"
+
+  jobmanager:
+    profiles: [stream]
+    build: ./07-streaming
+    image: de-pyflink
+    command: jobmanager
+    volumes: ["./07-streaming/jobs:/opt/jobs:ro", ".:/work:ro"]
+    environment:
+      FLINK_PROPERTIES: "jobmanager.rpc.address: jobmanager"
+    ports:
+      - "127.0.0.1:18081:8081"
+
+  taskmanager:
+    profiles: [stream]
+    image: de-pyflink
+    pull_policy: never
+    command: taskmanager
+    depends_on: [jobmanager]
+    volumes: ["./07-streaming/jobs:/opt/jobs:ro"]
+    environment:
+      FLINK_PROPERTIES: "jobmanager.rpc.address: jobmanager"
+
+  gcs:
+    profiles: [cloud]
+    image: fsouza/fake-gcs-server:latest
+    command: ["-scheme", "http", "-port", "4443", "-public-host", "gcs:4443", "-location", "US"]
+
+  terraform:
+    profiles: [cloud]
+    image: hashicorp/terraform:1.13
+    working_dir: /tf
+    environment: { TF_DATA_DIR: /tfdata }   # plugin >100MB: để trong volume, chạy từ bind mount Windows rất chậm
+    volumes: ["./01-docker-sql-terraform/terraform:/tf", "tf-data:/tfdata"]
+
+volumes:
+  lab-data:
+  pg-data:
+  kestra-data:
+  tf-data:

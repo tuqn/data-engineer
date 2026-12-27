@@ -1,0 +1,14 @@
+duckdb
+dbt-core
+dbt-duckdb
+pyspark
+pandas
+pyarrow
+psycopg[binary]
+click
+kafka-python
+dlt[duckdb]
+pyiceberg[sql-sqlite,pyarrow]
+streamlit
+pytest
+requests

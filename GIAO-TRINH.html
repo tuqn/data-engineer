@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Engineering Zoomcamp trong 6 tiếng, bản cho senior SWE</title>
+<style>
+:root { color-scheme: light dark;
+  --bg:#fbfbf9; --side:#f1f2ee; --ink:#1d2422; --soft:#5b6662; --line:#d9ddd6; --accent:#0b6b5b; --accent-bg:#e2efeb;
+  --code:#f1f2ee; --ps:#1f4f8f; --warn:#8a4b00; }
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#141817; --side:#1a1f1e; --ink:#e4e9e6; --soft:#9aa6a1; --line:#2e3634; --accent:#63c7b2; --accent-bg:#1d332e;
+  --code:#1d2322; --ps:#8db8f0; --warn:#e6ad67; } }
+* { box-sizing:border-box }
+html { scroll-behavior:smooth; scroll-padding-top:20px }
+body { margin:0; background:var(--bg); color:var(--ink); font:16.5px/1.68 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  display:grid; grid-template-columns:290px minmax(0,1fr) }
+aside { background:var(--side); border-right:1px solid var(--line); height:100vh; position:sticky; top:0; overflow:auto; padding:24px 14px }
+aside h2 { font-size:15px; margin:0 10px 12px; line-height:1.4 }
+.progress { margin:0 10px 18px; font-size:13.5px; color:var(--soft) }
+.track { height:6px; border-radius:3px; background:var(--line); margin-top:6px; overflow:hidden }
+.track i { display:block; height:100%; width:0; background:var(--accent); transition:width .25s }
+nav a { display:flex; gap:10px; align-items:baseline; padding:7px 10px; border-radius:6px; color:var(--ink); text-decoration:none; font-size:14.5px; line-height:1.4 }
+nav a span { flex:1 } nav a b { color:var(--accent); min-width:18px } nav a small { color:var(--soft) }
+nav a.minor { color:var(--soft); font-size:14px }
+nav a:hover { background:var(--line) }
+nav a.now { background:var(--accent-bg); color:var(--accent) }
+nav a.ok b { font-size:0 } nav a.ok b::before { content:"✓"; font-size:14.5px }
+main { max-width:820px; width:100%; margin:0 auto; padding:48px 32px 120px }
+h1 { font-size:34px; line-height:1.25; margin:0 0 20px; letter-spacing:-.01em; text-wrap:balance }
+h2 { font-size:26px; line-height:1.3; margin:0 0 16px; text-wrap:balance } h3 { font-size:19px; margin:34px 0 10px }
+section { border-top:1px solid var(--line); margin-top:52px; padding-top:40px }
+a { color:var(--accent); text-underline-offset:3px }
+a.file { font-family:Consolas,"Cascadia Code",Menlo,monospace; font-size:.9em; overflow-wrap:anywhere }
+code { font-family:Consolas,"Cascadia Code",Menlo,monospace; font-size:.9em; background:var(--code); padding:1px 5px; border-radius:4px; overflow-wrap:anywhere }
+pre { margin:0; overflow-x:auto; padding:14px 16px; line-height:1.55 } pre code { background:none; padding:0; overflow-wrap:normal; font-size:14px }
+pre.plain { background:var(--code); border-radius:8px; margin:16px 0 }
+.cmd { border:1px solid var(--line); border-radius:8px; margin:16px 0; background:var(--code) }
+.bar { display:flex; justify-content:space-between; align-items:center; padding:5px 8px 5px 16px; border-bottom:1px solid var(--line); font-size:13px; font-weight:600; color:var(--accent) }
+.cmd pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.powershell .bar { color:var(--ps) }
+button { font:inherit; font-size:13px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:4px 12px; cursor:pointer }
+button:hover { border-color:var(--accent) }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.scroll { overflow-x:auto; margin:16px 0 }
+table { border-collapse:collapse; width:100%; font-size:15px; line-height:1.5; font-variant-numeric:tabular-nums }
+th,td { text-align:left; vertical-align:top; padding:9px 12px 9px 0; border-bottom:1px solid var(--line) } th { color:var(--soft); font-weight:600 }
+details { border:1px solid var(--line); border-radius:8px; margin:12px 0; padding:0 18px } details[open] { padding-bottom:8px }
+summary { cursor:pointer; font-weight:600; padding:11px 0; color:var(--accent) }
+blockquote { margin:18px 0; padding:12px 18px; background:var(--code); border-radius:8px; color:var(--warn) } blockquote p { margin:0 }
+li { margin:5px 0 }
+figure { margin:22px 0; overflow-x:auto } figure svg { display:block; width:100%; min-width:560px; height:auto; font-size:15px }
+figcaption { color:var(--soft); font-size:14.5px; margin-top:8px; position:sticky; left:0 }
+svg text { fill:var(--ink) } svg .m { text-anchor:middle } svg .s { font-size:13px } svg text.s { fill:var(--soft) }
+svg .b { fill:var(--side); stroke:var(--line) } svg .a { fill:var(--accent-bg); stroke:var(--accent) }
+svg .l { fill:none; stroke:var(--soft); stroke-width:1.4 } svg .h { fill:var(--soft) } svg .d { fill:var(--accent) }
+svg .w { fill:none; stroke:var(--warn); stroke-width:2; stroke-dasharray:5 4 } svg .x { fill:none; stroke:var(--warn); stroke-width:2.5 }
+.done { display:inline-flex; gap:10px; align-items:center; margin-top:26px; padding:10px 16px; border:1px solid var(--line); border-radius:8px; cursor:pointer; font-weight:600 }
+.done input { width:18px; height:18px; accent-color:var(--accent) }
+dialog { width:min(1000px,94vw); height:86vh; padding:0; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink) }
+dialog[open] { display:flex; flex-direction:column } dialog::backdrop { background:rgb(0 0 0/.5) }
+dialog header { display:flex; gap:8px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--line) }
+dialog header strong { flex:1; font:600 14px Consolas,monospace; overflow-wrap:anywhere } dialog pre { flex:1; overflow:auto }
+@media (max-width:900px) { body { display:block } aside { position:static; height:auto; border-right:0; border-bottom:1px solid var(--line) } main { padding:32px 18px 80px } h1 { font-size:28px } }
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } .track i { transition:none } }
+@media print { aside,.copy,.done { display:none } body { display:block } }
+</style>
+</head>
+<body>
+<aside>
+  <h2>Data Engineering trong 6 tiếng</h2>
+  <div class="progress"><span id="ptext"></span><div class="track"><i id="pbar"></i></div></div>
+  <nav><a class='minor' href='#lịch-6-tiếng'>Lịch 6 tiếng</a>
+<a class='minor' href='#khởi-động'>Khởi động</a>
+<a href='#0-mô-hình-tư-duy-20-phút' data-block='0'><b>0</b><span>Mô hình tư duy</span><small>20′</small></a>
+<a href='#1-ingest-sql-terraform-50-phút' data-block='1'><b>1</b><span>Ingest, SQL, Terraform</span><small>50′</small></a>
+<a href='#2-orchestration-với-kestra-40-phút' data-block='2'><b>2</b><span>Orchestration với Kestra</span><small>40′</small></a>
+<a href='#3-warehouse-và-lakehouse-45-phút' data-block='3'><b>3</b><span>Warehouse và lakehouse</span><small>45′</small></a>
+<a href='#4-dbt-55-phút' data-block='4'><b>4</b><span>dbt</span><small>55′</small></a>
+<a href='#5-dlt-và-bruin-20-phút' data-block='5'><b>5</b><span>dlt và Bruin</span><small>20′</small></a>
+<a href='#6-spark-40-phút' data-block='6'><b>6</b><span>Spark</span><small>40′</small></a>
+<a href='#7-streaming-với-kafka-và-flink-40-phút' data-block='7'><b>7</b><span>Streaming với Kafka và Flink</span><small>40′</small></a>
+<a href='#8-đóng-gói-và-capstone-30-phút' data-block='8'><b>8</b><span>Đóng gói và capstone</span><small>30′</small></a>
+<a class='minor' href='#đáp-án-bài-tập-cohort-2026'>Đáp án bài tập cohort 2026</a>
+<a class='minor' href='#phần-chưa-làm-được-ở-local'>Phần chưa làm được ở local</a>
+<a class='minor' href='#nếu-vẫn-muốn-xem-video'>Nếu vẫn muốn xem video</a>
+<a class='minor' href='#chứng-chỉ'>Chứng chỉ</a>
+<a class='minor' href='#dọn-dẹp-khi-học-xong'>Dọn dẹp khi học xong</a></nav>
+</aside>
+<main>
+  <h1>Data Engineering Zoomcamp trong 6 tiếng, bản cho senior SWE</h1>
+  <p>Khoá gốc dài 10 đến 12 tuần, riêng playlist đã gần 18 giờ video. Bạn không cần xem hết, vì khoảng một nửa là thứ bạn đã biết: Docker, SQL cơ bản, Git, cài đặt môi trường. Giáo trình này chỉ dạy <strong>phần chênh lệch</strong> giữa làm backend và làm data.</p>
+<p>Code của mọi module đã viết sẵn và chạy được trên máy này. Mỗi khối học theo đúng một vòng: <strong>đọc ý chính → chạy → tự làm hỏng → trả lời câu hỏi</strong>. Đừng gõ lại code.</p>
+<p>Muốn đọc riêng phần lý thuyết, có hình minh hoạ: <a href='LY-THUYET.html'>Lý thuyết Data Engineering</a>.</p>
+
+  <section><h2 id='lịch-6-tiếng'>Lịch 6 tiếng</h2>
+<div class='scroll'><table>
+<thead>
+<tr>
+<th>Giờ</th>
+<th>Khối</th>
+<th>Mang về được gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00 – 0:20</td>
+<td><a href='#0-mô-hình-tư-duy-20-phút'>0. Mô hình tư duy</a></td>
+<td>Bản đồ khái niệm backend → data</td>
+</tr>
+<tr>
+<td>0:20 – 1:10</td>
+<td><a href='#1-ingest-sql-terraform-50-phút'>1. Ingest, SQL, Terraform</a></td>
+<td>Nạp dữ liệu chạy lại được</td>
+</tr>
+<tr>
+<td>1:10 – 1:50</td>
+<td><a href='#2-orchestration-với-kestra-40-phút'>2. Orchestration</a></td>
+<td>Schedule, backfill</td>
+</tr>
+<tr>
+<td>1:50 – 2:35</td>
+<td><a href='#3-warehouse-và-lakehouse-45-phút'>3. Warehouse và lakehouse</a></td>
+<td>Ước lượng chi phí query bằng tay</td>
+</tr>
+<tr>
+<td><em>nghỉ 10 phút</em></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2:45 – 3:40</td>
+<td><a href='#4-dbt-55-phút'>4. dbt</a></td>
+<td>Mô hình hoá, test, incremental</td>
+</tr>
+<tr>
+<td>3:40 – 4:00</td>
+<td><a href='#5-dlt-và-bruin-20-phút'>5. dlt và Bruin</a></td>
+<td>Khi nào dùng công cụ trọn gói</td>
+</tr>
+<tr>
+<td><em>nghỉ 10 phút</em></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>4:10 – 4:50</td>
+<td><a href='#6-spark-40-phút'>6. Spark</a></td>
+<td>Đọc plan, shuffle, join</td>
+</tr>
+<tr>
+<td>4:50 – 5:30</td>
+<td><a href='#7-streaming-với-kafka-và-flink-40-phút'>7. Streaming</a></td>
+<td>Watermark, dữ liệu trễ</td>
+</tr>
+<tr>
+<td>5:30 – 6:00</td>
+<td><a href='#8-đóng-gói-và-capstone-30-phút'>8. Đóng gói và capstone</a></td>
+<td>Pipeline đầu-cuối có dashboard</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hụt giờ thì bỏ theo thứ tự: khối 5, Terraform, Iceberg. <strong>Đừng bỏ</strong> khối 3, 4 và phần dữ liệu trễ của khối 7.</p>
+</section>
+<section><h2 id='khởi-động'>Khởi động</h2>
+<p>Mở Docker Desktop, đứng ở <code>C:\DE</code>:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose up -d
+</code></pre></div><div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec lab bash
+</code></pre></div><p>Lệnh thứ hai đưa bạn vào <strong>shell lab</strong>, có sẵn Python, Java, dbt, Spark, DuckDB. Từ đây, khối lệnh ghi <code>bash</code> là chạy trong shell lab, ghi <code>powershell</code> là chạy ở terminal Windows.</p>
+<p>Dữ liệu đã tải sẵn trong volume <code>/data</code>. Nếu lỡ xoá: <code>python lab/fetch.py core</code>.</p>
+<blockquote>
+<p>Máy bạn có 16GB RAM và ổ C: còn ít chỗ. Mỗi lúc chỉ bật <strong>một</strong> stack nặng (Kestra hoặc Flink), và tắt bớt Chrome.</p>
+</blockquote>
+</section>
+<section><h2 id='0-mô-hình-tư-duy-20-phút'>0. Mô hình tư duy (20 phút)</h2>
+<pre class='plain'><code>nguồn (API, file, Kafka)
+   │  EXTRACT + LOAD   dlt, script Python, Kestra      ← khối 1, 2, 5, 7
+   ▼
+RAW       giữ nguyên bản, chỉ thêm hoặc ghi đè theo lô
+   │  TRANSFORM        dbt (SQL), Spark (khi quá lớn)  ← khối 4, 6
+   ▼
+STAGING   ép kiểu, đổi tên, lọc rác       1 model = 1 bảng nguồn
+   ▼
+MARTS     fact + dimension + bảng tổng hợp → dashboard, ML
+</code></pre><p>Bạn đã biết gần hết, chỉ là tên khác:</p>
+<div class='scroll'><table>
+<thead>
+<tr>
+<th>Backend</th>
+<th>Data</th>
+<th>Khác ở đâu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Idempotent API</td>
+<td>Idempotent load</td>
+<td>Đơn vị idempotent là <strong>một lô</strong> (ngày, tháng), không phải một request</td>
+</tr>
+<tr>
+<td>Index</td>
+<td>Partition + cluster</td>
+<td>Không tìm dòng nhanh hơn, mà <strong>bỏ qua cả khối file</strong></td>
+</tr>
+<tr>
+<td>Chuẩn hoá 3NF</td>
+<td>Star schema</td>
+<td>Cố ý lặp dữ liệu, vì đọc nhiều hơn ghi hàng nghìn lần</td>
+</tr>
+<tr>
+<td>Migration + unit test</td>
+<td>dbt model + data test</td>
+<td>Code đúng vẫn sai nếu <strong>dữ liệu</strong> sai, nên phải test dữ liệu</td>
+</tr>
+<tr>
+<td>Cron, CI</td>
+<td>Orchestrator</td>
+<td>Thêm khái niệm <strong>data interval</strong>: chạy hôm nay cho dữ liệu của tháng trước</td>
+</tr>
+<tr>
+<td>WAL, commit</td>
+<td>Iceberg snapshot</td>
+<td>Cùng ý tưởng, áp lên file trong object storage</td>
+</tr>
+<tr>
+<td>Queue consumer</td>
+<td>Stream processor</td>
+<td>Có state và <strong>thời gian của sự kiện</strong>, không phải giờ nhận được</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ba câu hỏi để soi mọi pipeline. Trả lời được là bạn đã nghĩ như data engineer:</p>
+<ol>
+<li><strong>Chạy lại thì sao?</strong> Có nhân đôi, có mất dòng không?</li>
+<li><strong>Dữ liệu đến trễ hoặc sai thì sao?</strong> Có ai biết không, hay job vẫn báo xanh?</li>
+<li><strong>Quét bao nhiêu byte?</strong> Đó chính là tiền.</li>
+</ol>
+<h3 id='bài-khởi-động'>Bài khởi động</h3>
+<p><em>Pipeline nạp doanh thu theo ngày bị chết giữa chừng và được chạy lại. Thiết kế thế nào để không nhân đôi và không mất dữ liệu?</em> Tự trả lời trước khi mở.</p>
+<details><summary>Chữa bài</summary>
+<p>&quot;Xoá và nạp lại theo lô&quot; là đúng ý cốt lõi, nhưng mới được nửa câu. Còn cần:</p>
+<ol>
+<li><strong>Chung một transaction.</strong> Chết sau <code>DELETE</code> mà trước khi <code>INSERT</code> xong thì mất luôn dữ liệu cũ.</li>
+<li><strong>Chặn hai lần chạy chồng nhau.</strong> Scheduler tưởng job đã chết nên retry, trong khi job cũ vẫn chạy. Transaction không tự cứu bạn; khối 1 sẽ cho thấy.</li>
+<li><strong>Lô là tham số, không phải <code>now()</code>.</strong> Job ngày 5 chết, ngày 7 chạy lại thì vẫn phải nạp ngày 5.</li>
+<li><strong>Dữ liệu đến muộn và nguồn rỗng.</strong> Hoàn tiền sau 3 ngày làm sai doanh thu ngày cũ, nên thường nạp lại vài ngày gần nhất. Nguồn trả 0 dòng thì job xoá sạch lô mà vẫn báo xanh, nên phải kiểm số dòng trước khi commit.</li>
+</ol>
+<p><strong>Câu trả lời đầy đủ:</strong> nhận ngày làm tham số, khoá theo lô, xoá và nạp trong một transaction, kiểm số dòng rồi mới commit, và nạp lại N ngày gần nhất.</p>
+</details>
+<label class='done'><input type='checkbox' data-block='0'> Đã xong khối 0</label></section>
+<section><h2 id='1-ingest-sql-terraform-50-phút'>1. Ingest, SQL, Terraform (50 phút)</h2>
+<p><strong>Ý chính.</strong> Khoá học nạp bằng <code>pandas.to_sql</code>. Đoạn đó dạy được Docker nhưng không nên mang đi làm. Đọc <a class='file' href='#' data-file='01-docker-sql-terraform/ingest.py'>ingest.py</a>, khoảng 60 dòng, chú ý hai điểm: <code>COPY</code> thay cho <code>INSERT</code>, và <code>DELETE</code> lô cũ cùng <code>COPY</code> lô mới trong <strong>một transaction</strong>.</p>
+<p><strong>Chạy hai lần liên tiếp:</strong></p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 01-docker-sql-terraform/ingest.py --file /data/raw/tlc/green_tripdata_2025-11.parquet --table green_trips --partition 2025-11
+</code></pre></div><p>Lần đầu trên máy trống: <code>xoá 0, nạp 46,912</code>. Các lần sau: <code>xoá 46,912, nạp 46,912</code>. Đó là idempotent theo lô.</p>
+<h3 id='tự-gây-lỗi-hai-lần-chạy-chồng-nhau-20-phút'>Tự gây lỗi: hai lần chạy chồng nhau (20 phút)</h3>
+<p><code>ingest.py</code> có một lỗi thật, chừa lại cho bạn sửa. Lệnh này nạp cùng một lô hai lần <strong>cùng lúc</strong>:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec lab bash -c &#x27;for i in 1 2; do python 01-docker-sql-terraform/ingest.py --file /data/raw/tlc/green_tripdata_2025-11.parquet --table green_trips --partition 2025-11 &amp; done; wait&#x27;
+</code></pre></div><div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec postgres psql -U root -d ny_taxi -c &#x27;select count(*) from green_trips&#x27;
+</code></pre></div><p>Bạn sẽ thấy 93.824 dòng thay vì 46.912. Hãy sửa <code>ingest.py</code> bằng <code>pg_advisory_xact_lock</code>, loại khoá tự nhả khi transaction kết thúc. Bí thì mở từng gợi ý, theo thứ tự:</p>
+<details><summary>Gợi ý 1: nhìn lại bằng chứng</summary>
+<pre class='plain'><code>xoá 46,912 dòng cũ, nạp 46,912 dòng     ← A
+xoá 0 dòng cũ, nạp 46,912 dòng          ← B
+</code></pre><p>B xoá 0 dòng, dù lúc B kết thúc thì bảng rõ ràng có dữ liệu của lô đó. B đã nhìn thấy bảng ở thời điểm nào?</p>
+</details>
+<details><summary>Gợi ý 2: snapshot</summary>
+<p>Postgres mặc định là <code>READ COMMITTED</code>: mỗi <em>câu lệnh</em> chụp một snapshot <strong>lúc nó bắt đầu</strong>, không phải lúc nó chạy xong.</p>
+<pre class='plain'><code>A: DELETE ── COPY ─────────── COMMIT
+B:     DELETE bắt đầu ...chờ A... chạy tiếp ── COPY ── COMMIT
+</code></pre><ul>
+<li>Snapshot của <code>DELETE</code> bên B có chứa dòng mới của A không?</li>
+<li>Các dòng cũ mà B định xoá thì đã bị ai xoá rồi?</li>
+</ul>
+</details>
+<details><summary>Gợi ý 3: thứ tự</summary>
+<p>Bạn cần <code>DELETE</code> của B chụp snapshot <strong>sau khi</strong> A commit. Vậy B phải dừng chờ ở đâu: <em>trong</em> <code>DELETE</code>, hay ở <em>một câu lệnh khác</em>? Thử đặt khoá ngay sau <code>DELETE</code> rồi vẽ lại dòng thời gian.</p>
+</details>
+<details><summary>Gợi ý 4: khoá theo cái gì</summary>
+<p>Tưởng tượng bạn backfill 12 tháng, chạy 4 tháng song song vào cùng một bảng:</p>
+<ul>
+<li>Khoá theo tên bảng thì 4 job đó chạy thế nào?</li>
+<li>Tháng 1 và tháng 2 có xoá dòng của nhau không, tức là có cần chờ nhau không?</li>
+</ul>
+</details>
+<details><summary>Gợi ý 5: viết code</summary>
+<ul>
+<li><code>pg_advisory_xact_lock</code> nhận <strong>số</strong>, còn thứ bạn muốn khoá là <strong>chuỗi</strong>. Tra hàm <code>hashtext()</code>.</li>
+<li>Truyền giá trị bằng tham số <code>%s</code>, đừng nối chuỗi.</li>
+<li>Chỉ cần một lệnh <code>cur.execute(...)</code>, nằm trong khối <code>with</code> có sẵn.</li>
+</ul>
+</details>
+<p><strong>Tự kiểm tra:</strong> chạy lại lệnh nạp đồng thời. Đúng thì <strong>cả hai</strong> dòng output đều báo xoá khác 0 và <code>count(*)</code> ra 46.912. Bảng đang bị nhân đôi cũng không sao, lần chạy đúng đầu tiên sẽ tự dọn. Tôi đã thử cách này và ra đúng số đó, nên đáp án để bạn tự tìm rồi gửi tôi chữa.</p>
+<h3 id='sql-và-terraform'>SQL và Terraform</h3>
+<p><strong>Bài tập SQL của khoá</strong>, đọc <a class='file' href='#' data-file='01-docker-sql-terraform/homework.sql'>homework.sql</a> rồi chạy:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec postgres psql -U root -d ny_taxi -f /work/01-docker-sql-terraform/load_zones.sql
+</code></pre></div><div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec postgres psql -U root -d ny_taxi -f /work/01-docker-sql-terraform/homework.sql
+</code></pre></div><p>Câu cuối dùng <code>rank() OVER (PARTITION BY ...)</code>. Window function là cú pháp SQL duy nhất bạn <strong>phải</strong> thạo để làm data: dùng cho top-N theo nhóm, khử trùng, so với kỳ trước.</p>
+<p><strong>Terraform (10 phút).</strong> Đọc <a class='file' href='#' data-file='01-docker-sql-terraform/terraform/main.tf'>main.tf</a>. Chạy với GCS giả lập nên không cần tài khoản:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile cloud run --rm terraform init
+</code></pre></div><div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile cloud up -d gcs
+</code></pre></div><div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile cloud run --rm terraform apply
+</code></pre></div><p>Chạy <code>apply</code> lần nữa sẽ thấy luôn đòi sửa 1 tài nguyên. Đó là <strong>drift</strong>: GCS giả không lưu <code>lifecycle_rule</code>, nên thực tế không bao giờ khớp khai báo. Dọn dẹp:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile cloud run --rm terraform destroy
+</code></pre></div><p><strong>Tự làm hỏng.</strong> Trong <code>ingest.py</code>, xoá dòng <code>DELETE FROM</code>, rồi chạy <code>pytest 09-ship -q</code>. Test nào đỏ, vì sao? Sửa lại như cũ.</p>
+<details><summary>Câu hỏi kiểm tra</summary>
+<ol start="0">
+<li><em>Xoá <code>DELETE</code> thì test nào đỏ?</em> → Hai test: chạy lại bị nhân đôi (6 thay vì 3) và backfill chồng lên lô cũ (10 thay vì 7).</li>
+<li><em>Container pgAdmin nối tới Postgres khai báo <code>ports: &quot;5433:5432&quot;</code> bằng địa chỉ nào?</em> → <code>db:5432</code>. Trong mạng compose dùng tên service và cổng nội bộ; 5433 chỉ dành cho máy host.</li>
+<li><em>Vì sao <code>DELETE</code> và <code>COPY</code> phải chung transaction?</em> → Nếu <code>COPY</code> lỗi giữa chừng, dữ liệu cũ vẫn còn. Test <code>test_failure_keeps_old_data</code> kiểm đúng điều này.</li>
+<li><em>Khi nào <code>delete + insert</code> theo lô tốt hơn <code>MERGE</code> theo khoá?</em> → Khi nguồn không có khoá tin cậy, hoặc khi dòng có thể biến mất khỏi nguồn. <code>MERGE</code> không xoá dòng đã biến mất.</li>
+</ol>
+</details>
+<label class='done'><input type='checkbox' data-block='1'> Đã xong khối 1</label></section>
+<section><h2 id='2-orchestration-với-kestra-40-phút'>2. Orchestration với Kestra (40 phút)</h2>
+<p><strong>Ý chính.</strong> Orchestrator không phải cron có giao diện. Giá trị của nó là <strong>tham số hoá theo khoảng dữ liệu</strong>: flow không hỏi &quot;bây giờ là mấy giờ&quot; mà hỏi &quot;tôi đang xử lý tháng nào&quot;. Nhờ vậy backfill chỉ là chạy lại cùng đoạn code với ngày khác.</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile kestra up -d kestra
+</code></pre></div><p>Chờ khoảng 30 giây rồi vào shell lab:</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>sh 02-kestra/kestra.sh deploy
+sh 02-kestra/kestra.sh backfill green 2021-01-01 2021-07-31
+sh 02-kestra/kestra.sh status
+</code></pre></div><p>Mở http://localhost:18080 (<code>admin@kestra.io</code> / <code>Admin1234!</code>), vào <strong>Executions</strong>, bấm một execution, xem tab <strong>Gantt</strong> và <strong>Outputs</strong>.</p>
+<p>Đọc <a class='file' href='#' data-file='02-kestra/flows/05_postgres_taxi_scheduled.yaml'>05_postgres_taxi_scheduled.yaml</a>, chỉ cần ba chỗ:</p>
+<ul>
+<li><code>trigger.date | date('yyyy-MM')</code>: tên file suy từ <strong>ngày của lịch</strong>, không phải <code>now()</code>.</li>
+<li>Bảng staging → <code>md5(...)</code> làm khoá → <code>MERGE</code>: idempotent bằng khoá tổng hợp.</li>
+<li><code>concurrency.limit: 1</code>: các lần chạy dùng chung bảng staging nên không được song song.</li>
+</ul>
+<p><strong>Tự làm hỏng.</strong> Chạy lại đúng lệnh backfill. Tôi đã thử: tháng 1/2021 vẫn đúng 76.518 dòng. Sau đó đổi <code>trigger.date</code> thành <code>now()</code> trong đầu và tự trả lời: backfill 7 tháng sẽ ra gì?</p>
+<p>Xong thì tắt để trả RAM:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile kestra stop kestra
+</code></pre></div><details><summary>Câu hỏi kiểm tra</summary>
+<ol>
+<li><em>Dùng <code>now()</code> thì backfill ra gì?</em> → Cả 7 lần đều tải cùng một file tháng hiện tại. Đây là lỗi kinh điển.</li>
+<li><em>Khoá <code>md5</code> của khoá học có rủi ro gì?</em> → Hai chuyến khác nhau trùng cả 7 cột sẽ bị coi là một, và nối chuỗi không có dấu phân cách nên <code>1|23</code> và <code>12|3</code> ra cùng hash.</li>
+<li><em>Đặt lịch theo giờ New York thế nào?</em> → <code>timezone: America/New_York</code>. Không dùng <code>EST</code> hay <code>UTC-5</code> vì bỏ qua giờ mùa hè.</li>
+<li><em>ETL khác ELT ra sao?</em> → ELT nạp thô trước rồi biến đổi trong warehouse. Muốn sửa logic thì chạy lại SQL, không phải lấy lại dữ liệu từ nguồn.</li>
+</ol>
+<p>Airflow là cái bạn dễ gặp nhất khi đi làm. Ánh xạ: flow = DAG, task = operator, <code>trigger.date</code> = <code>data_interval_start</code>, backfill = backfill.</p>
+</details>
+<label class='done'><input type='checkbox' data-block='2'> Đã xong khối 2</label></section>
+<section><h2 id='3-warehouse-và-lakehouse-45-phút'>3. Warehouse và lakehouse (45 phút)</h2>
+<p><strong>Ý chính.</strong> Warehouse lưu <strong>theo cột</strong> và tính tiền theo byte quét. Từ đó suy ra mọi best practice: không <code>SELECT *</code>, partition theo cột hay lọc, cluster theo cột lọc hoặc nhóm tiếp theo.</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 03-warehouse/bigquery_cost.py
+</code></pre></div><p>Script này trả lời bài tập BigQuery <strong>mà không cần BigQuery</strong>, chỉ bằng phép nhân <code>số dòng × 8 byte × số cột</code>:</p>
+<div class='scroll'><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Byte quét</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 cột INT64 trên 20.332.093 dòng</td>
+<td>155,12 MB</td>
+</tr>
+<tr>
+<td>2 cột</td>
+<td>310,24 MB</td>
+</tr>
+<tr>
+<td>2 cột, partition theo ngày, lọc 15 ngày</td>
+<td>26,84 MB</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>LIMIT 10</code> <strong>không</strong> giảm chi phí: BigQuery vẫn quét trọn các cột đó.</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 03-warehouse/pruning.py
+</code></pre></div><p>Kết quả tôi đo: bảng partition chỉ mở <strong>15 trên 182 file</strong>. Đó là partition pruning, và cũng là thứ duy nhất bạn cần nhìn trong query plan của warehouse.</p>
+<p><strong>Lakehouse (15 phút).</strong> Data lake là một đống Parquet, rẻ nhưng không có transaction. Iceberg thêm lớp metadata để có ACID ngay trên đống file đó:</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 03-warehouse/iceberg_lab.py
+</code></pre></div><p>Đọc <a class='file' href='#' data-file='03-warehouse/iceberg_lab.py'>iceberg_lab.py</a> song song với output. Với backend, bước 5 đáng xem nhất: hai writer cùng commit, người đến sau bị từ chối rồi tự retry. Đây là optimistic locking, giống <code>UPDATE ... WHERE version = ?</code>, với catalog giữ vai trò <code>compare-and-swap</code>.</p>
+<p><strong>Tự làm hỏng.</strong> Trong <code>pruning.py</code>, thay <code>d BETWEEN ...</code> bằng điều kiện trên <code>tpep_dropoff_datetime</code>. Số file đọc thay đổi từ 15 thành bao nhiêu?</p>
+<details><summary>Câu hỏi kiểm tra</summary>
+<ol>
+<li><em>Sao query lọc theo <code>tpep_dropoff_datetime</code> mở cả 182 file, không prune được dù cùng ý nghĩa với <code>d</code>?</em> → Engine chỉ cắt thư mục theo đúng cột partition. Lọc nhầm cột là trả tiền quét cả bảng mà kết quả vẫn đúng, nên không ai để ý.</li>
+<li><em>Khi nào không nên partition?</em> → Bảng nhỏ (dưới khoảng 1GB), hoặc cột có quá nhiều giá trị. BigQuery giới hạn số partition mỗi bảng, và nhiều file nhỏ làm mọi thứ chậm đi.</li>
+<li><em>Partition khác cluster?</em> → Partition cắt cứng, biết trước chi phí. Cluster chỉ sắp xếp bên trong, tiết kiệm thật nhưng ước lượng trước không thấy.</li>
+<li><em>Vì sao <code>count(*)</code> tốn 0 byte?</em> → Số dòng có sẵn trong metadata.</li>
+</ol>
+</details>
+<label class='done'><input type='checkbox' data-block='3'> Đã xong khối 3</label></section>
+<section><h2 id='4-dbt-55-phút'>4. dbt (55 phút)</h2>
+<p><strong>Ý chính.</strong> dbt không chạy dữ liệu, nó <strong>biên dịch</strong> Jinja + SQL rồi gửi cho warehouse. Bạn chỉ viết <code>SELECT</code>; dbt lo <code>CREATE TABLE</code>, thứ tự chạy (suy từ <code>ref()</code>), test và tài liệu. Hãy coi nó là build system cho SQL.</p>
+<p>Trong shell lab:</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 04-dbt/load_raw.py
+cd 04-dbt/taxi_rides_ny
+dbt deps
+dbt build --target prod
+</code></pre></div><p>Mất khoảng 3 đến 4 phút cho 14,3 triệu chuyến, <code>PASS=43</code>. Trong lúc chờ, đọc theo dòng chảy:</p>
+<ol>
+<li><a class='file' href='#' data-file='04-dbt/taxi_rides_ny/models/staging/sources.yml'>sources.yml</a>: khai báo bảng raw, là ranh giới giữa EL và T.</li>
+<li><a class='file' href='#' data-file='04-dbt/taxi_rides_ny/models/staging/stg_green_tripdata.sql'>stg_green_tripdata.sql</a>: chỉ ép kiểu, đổi tên, lọc null. Không có nghiệp vụ.</li>
+<li><a class='file' href='#' data-file='04-dbt/taxi_rides_ny/models/intermediate/int_trips.sql'>int_trips.sql</a>: <code>QUALIFY row_number() = 1</code> là mẫu khử trùng chuẩn.</li>
+<li><a class='file' href='#' data-file='04-dbt/taxi_rides_ny/models/marts/fct_trips.sql'>fct_trips.sql</a>: fact table, incremental. <strong>Có lỗi, xem dưới.</strong></li>
+<li><a class='file' href='#' data-file='04-dbt/taxi_rides_ny/models/marts/schema.yml'>schema.yml</a>: data test và contract (khoá kiểu cột, như interface).</li>
+</ol>
+<p>Xem SQL thật sau biên dịch, đây là cách debug dbt nhanh nhất:</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>dbt compile -s fct_trips --target prod
+</code></pre></div><h3 id='lỗi-thật-trong-code-khoá-học'>Lỗi thật trong code khoá học</h3>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>cd /work
+python 04-dbt/homework.py
+python 04-dbt/incremental_trap.py
+</code></pre></div><p><code>fct_trips</code> chỉ nạp dòng có <code>pickup_datetime &gt; max(pickup_datetime)</code>. Nhưng dữ liệu taxi có chuyến ghi năm <strong>2088</strong>, nên từ lần chạy thứ hai nó nạp <strong>0 dòng, vẫn báo thành công</strong>. Ngay cả khi không có dòng rác, demo cho thấy lô tháng 2 mất 22.878 chuyến, chỉ vì file tháng 1 lẫn vài chuyến của ngày 1/2.</p>
+<p>Bài học: <strong>đừng lấy timestamp do nguồn ghi làm mốc incremental.</strong> Dùng lô nạp, hoặc thời điểm nạp do chính bạn ghi.</p>
+<p><strong>Tự làm (15 phút, bài quan trọng nhất hôm nay).</strong> Sửa <code>fct_trips</code> cho hết lỗi. Gợi ý: đưa cột <code>filename</code> (raw đã có sẵn) đi qua từng tầng làm mã lô, rồi dùng <code>incremental_strategy='delete+insert'</code> với <code>unique_key</code> là mã lô đó. Nhớ khai báo cột mới trong contract ở <code>schema.yml</code>. Làm xong gọi tôi review.</p>
+<p>Tôi đã thử cả hai bản với hai tháng dữ liệu: bản của khoá <strong>pass đủ 43 test mà <code>fct_trips</code> thiếu 22.700 chuyến</strong> so với <code>int_trips</code>; bản sửa thì khớp. Test xanh không có nghĩa là đủ dữ liệu. Lời giải tham khảo: <a class='file' href='#' data-file='04-dbt/loi-giai.patch'>loi-giai.patch</a>, áp dụng trong shell lab:</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>cd /work/04-dbt &amp;&amp; git apply loi-giai.patch
+cd taxi_rides_ny &amp;&amp; dbt build --target prod --full-refresh
+</code></pre></div><details><summary>Câu hỏi kiểm tra</summary>
+<ol>
+<li><em><code>dbt run -s int_trips_unioned</code> build những gì?</em> → Chỉ đúng model đó. <code>+model</code> thêm upstream, <code>model+</code> thêm downstream.</li>
+<li><em>Nguồn xuất hiện <code>payment_type = 6</code>, ngoài <code>accepted_values</code>?</em> → <code>dbt test</code> fail, exit code khác 0. Dữ liệu xấu phải làm pipeline dừng.</li>
+<li><em>View, table, incremental chọn thế nào?</em> → Mặc định view. Chậm khi đọc thì table. Chỉ dùng incremental khi build lại toàn bộ quá lâu, vì nó thêm đúng loại lỗi vừa thấy.</li>
+<li><em>Grain của <code>fct_monthly_zone_revenue</code>?</em> → Một dòng cho mỗi zone, tháng, loại xe. Luôn nói được grain trước khi viết model.</li>
+</ol>
+</details>
+<label class='done'><input type='checkbox' data-block='4'> Đã xong khối 4</label></section>
+<section><h2 id='5-dlt-và-bruin-20-phút'>5. dlt và Bruin (20 phút)</h2>
+<p><strong>dlt</strong> là thư viện cho phần EL: tự phân trang, suy schema, xử lý schema đổi, incremental. Dùng thay cho việc tự viết client API.</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>cd /work
+python 08-dlt/taxi_pipeline.py --mock
+</code></pre></div><p>API thật của workshop đang trả 500 khi tôi kiểm (26/12/2026), nên <code>--mock</code> chạy một API giả ở local. Đọc <a class='file' href='#' data-file='08-dlt/taxi_pipeline.py'>taxi_pipeline.py</a>: toàn bộ client là một dict cấu hình.</p>
+<p><strong>Bruin</strong> gộp ingest + transform + test + lineage vào một CLI, tức là dlt + dbt + orchestrator thu nhỏ:</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>sh 05-bruin/bruin.sh validate pipeline
+sh 05-bruin/bruin.sh run --start-date 2025-10-01 --end-date 2025-10-31 pipeline
+</code></pre></div><p>Chạy lần nữa rồi đếm. Kết quả của tôi: raw <strong>nhân đôi</strong> (49.416 → 98.832) vì strategy là <code>append</code>, còn staging <strong>đứng yên</strong> ở 47.615 nhờ <code>time_interval</code> + khử trùng. Đây là mẫu &quot;raw chỉ ghi thêm, dọn ở staging&quot;. Xem <a class='file' href='#' data-file='05-bruin/pipeline/assets/staging/trips.sql'>staging/trips.sql</a>.</p>
+<p><strong>Chọn gì?</strong> Đội đã có Airflow + dbt thì không cần Bruin. Đội 1 đến 2 người bắt đầu từ số 0 thì đáng thử.</p>
+<label class='done'><input type='checkbox' data-block='5'> Đã xong khối 5</label></section>
+<section><h2 id='6-spark-40-phút'>6. Spark (40 phút)</h2>
+<p><strong>Ý chính.</strong> Dữ liệu dưới vài trăm GB thì DuckDB hoặc BigQuery thường đủ. Spark đáng dùng khi dữ liệu vượt một máy, hoặc logic không viết được bằng SQL. Học Spark là học <strong>shuffle</strong>: chuyển dữ liệu giữa các máy, thứ đắt nhất trong hệ phân tán.</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 06-spark/homework.py
+python 06-spark/internals.py
+</code></pre></div><p>Đọc output của <a class='file' href='#' data-file='06-spark/internals.py'>internals.py</a>:</p>
+<ol>
+<li><strong>Lazy</strong>: <code>filter</code> không chạy gì, <code>count</code> mới chạy.</li>
+<li><strong>Group by</strong>: <code>partial_sum</code> → <code>Exchange</code> → <code>sum</code>. Giống combiner của MapReduce. Thấy <code>Exchange</code> trong plan nghĩa là có shuffle.</li>
+<li><strong>Join</strong>: broadcast 2,5 giây, sort-merge 7,9 giây, cùng kết quả trên 20 triệu dòng. Bảng nhỏ được gửi tới mọi executor nên bảng lớn đứng yên.</li>
+<li><strong>Skew</strong>: key nào chiếm quá nhiều dòng thì task giữ key đó chạy mãi. Dữ liệu này khá đều (lớn nhất 4,7%); dữ liệu thật hay có một key chiếm 50%.</li>
+</ol>
+<p>Xem DAG trên Spark UI: chạy <code>python 06-spark/internals.py --ui</code>, mở http://localhost:4040, tab <strong>SQL</strong>, tìm <code>Exchange</code>.</p>
+<p><strong>Tự làm hỏng.</strong> Đổi <code>spark.sql.shuffle.partitions</code> từ 8 thành 2000 rồi chạy lại. Trên máy này sort-merge join chậm từ 7,9 lên 37,4 giây. Vì sao?</p>
+<details><summary>Câu hỏi kiểm tra</summary>
+<ol>
+<li><em>Vì sao 2000 partition lại chậm?</em> → Mỗi partition là một task. 2000 task tí hon tốn chi phí lập lịch hơn là tính toán.</li>
+<li><em><code>repartition</code> khác <code>coalesce</code>?</em> → <code>repartition</code> shuffle toàn bộ, chia đều. <code>coalesce</code> chỉ gộp, rẻ hơn nhưng có thể lệch.</li>
+<li><em>Một task chạy 1 giờ, 199 task kia xong trong 10 giây. Vì sao, xử lý thế nào?</em> → Skew. Broadcast nếu được, bật AQE skew join, hoặc salting key.</li>
+</ol>
+</details>
+<label class='done'><input type='checkbox' data-block='6'> Đã xong khối 6</label></section>
+<section><h2 id='7-streaming-với-kafka-và-flink-40-phút'>7. Streaming với Kafka và Flink (40 phút)</h2>
+<p><strong>Ý chính.</strong> Phần khó của streaming không phải tốc độ mà là câu hỏi: <strong>khi nào thì tính xong?</strong> Sự kiện 8:04 có thể đến lúc 8:10. <em>Watermark</em> là lời tuyên bố &quot;tôi tin đã nhận đủ mọi thứ trước thời điểm X&quot;; watermark đi qua thì cửa sổ đóng, dữ liệu đến sau bị bỏ.</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile stream up -d redpanda jobmanager taskmanager
+</code></pre></div><div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec postgres psql -U root -d ny_taxi -f /work/07-streaming/sinks.sql
+</code></pre></div><div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 07-streaming/producer.py
+python 07-streaming/consumer.py
+</code></pre></div><div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec jobmanager sh /work/07-streaming/submit.sh
+</code></pre></div><p>Xem job ở http://localhost:18081, chờ khoảng 30 giây rồi:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec postgres psql -U root -d ny_taxi -f /work/07-streaming/results.sql
+</code></pre></div><p>Đọc <a class='file' href='#' data-file='07-streaming/jobs/green_job.py'>green_job.py</a>: Flink SQL là SQL cộng thêm dòng <code>WATERMARK</code> và hàm cửa sổ <code>TUMBLE</code>, <code>SESSION</code>.</p>
+<h3 id='điều-khoá-học-không-nói'>Điều khoá học không nói</h3>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>python 07-streaming/late_data.py
+</code></pre></div><div class='scroll'><table>
+<thead>
+<tr>
+<th>Lần chạy</th>
+<th>Batch</th>
+<th>Stream</th>
+<th>Thiếu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lần 1</td>
+<td>49.416</td>
+<td>35.806</td>
+<td>27,5%</td>
+</tr>
+<tr>
+<td>Lần 2, cùng dữ liệu</td>
+<td>49.416</td>
+<td>39.526</td>
+<td>20,0%</td>
+</tr>
+<tr>
+<td>Lần 3, cùng dữ liệu</td>
+<td>49.416</td>
+<td>34.188</td>
+<td>30,8%</td>
+</tr>
+<tr>
+<td>Gửi đúng thứ tự (<code>--sorted</code>)</td>
+<td>49.416</td>
+<td>49.415</td>
+<td>1 chuyến</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bài mẫu của khoá <strong>mất 20 đến 31% dữ liệu và mỗi lần chạy ra một số khác</strong>. File nguồn không sắp theo thời gian, nên 48.948 trên 49.416 message đến trễ quá 5 giây. Số bị loại lại phụ thuộc lúc Flink phát watermark theo đồng hồ máy. Bài trắc nghiệm vẫn chọn đúng đáp án nên không ai để ý.</p>
+<p>Tự kiểm chứng: huỷ job cũ, tạo lại bảng (<code>sinks.sql</code>), gửi lại bằng <code>--sorted</code>, nộp lại job.</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose exec jobmanager sh /work/07-streaming/reset.sh
+</code></pre></div><p>Ở lần cuối vẫn thiếu 1 chuyến: cửa sổ cuối cùng không bao giờ đóng, vì không còn sự kiện nào đẩy watermark lên.</p>
+<p>Tắt stack khi xong:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile stream stop redpanda jobmanager taskmanager
+</code></pre></div><details><summary>Câu hỏi kiểm tra</summary>
+<ol>
+<li><em>Tăng watermark từ 5 giây lên 1 giờ thì được gì, mất gì?</em> → Ít mất dữ liệu hơn, đổi lại kết quả ra trễ 1 giờ và Flink giữ nhiều state hơn.</li>
+<li><em>Vì sao bảng đích cần <code>PRIMARY KEY</code>?</em> → Sau khi khôi phục từ checkpoint, Flink có thể ghi lại. Có khoá thì là upsert, không nhân đôi. &quot;Exactly-once&quot; ngoài đời = at-least-once + sink idempotent.</li>
+<li><em>Topic 1 partition mà parallelism 3 thì sao?</em> → Subtask rảnh không phát watermark, watermark chung đứng yên, cửa sổ không bao giờ đóng.</li>
+<li><em>Khi nào không nên dùng streaming?</em> → Khi người dùng xem dashboard mỗi sáng. Batch 5 đến 15 phút một lần rẻ và dễ vận hành hơn nhiều.</li>
+</ol>
+</details>
+<label class='done'><input type='checkbox' data-block='7'> Đã xong khối 7</label></section>
+<section><h2 id='8-đóng-gói-và-capstone-30-phút'>8. Đóng gói và capstone (30 phút)</h2>
+<p><strong>Đóng gói.</strong> <a class='file' href='#' data-file='09-ship/Dockerfile'>Dockerfile</a> chỉ chứa job ingest. <a class='file' href='#' data-file='09-ship/test_ingest.py'>test_ingest.py</a> kiểm ba tính chất: chạy lại không nhân đôi, lô này không đụng lô kia, lỗi giữa chừng không mất dữ liệu cũ. <a class='file' href='#' data-file='.github/workflows/ci.yml'>ci.yml</a> chạy test đó trên mỗi pull request.</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>pytest 09-ship -q
+</code></pre></div><p><strong>Capstone.</strong> Pipeline đầu-cuối với dữ liệu động đất của USGS, gói gọn mọi thứ đã học:</p>
+<div class='cmd bash'><div class='bar'><span>Shell lab</span><button type='button' class='copy'>Chép</button></div><pre><code>sh 10-capstone/run.sh 2026-01 2026-11
+streamlit run 10-capstone/dashboard.py --server.address 0.0.0.0
+</code></pre></div><p>Mở http://localhost:8501. Đọc theo thứ tự <a class='file' href='#' data-file='10-capstone/ingest.py'>ingest.py</a> (dlt, merge theo <code>id</code>) → <a class='file' href='#' data-file='10-capstone/dbt/models/fct_earthquakes.sql'>fct_earthquakes.sql</a> → <a class='file' href='#' data-file='10-capstone/dbt/models/mart_daily.sql'>mart_daily.sql</a> → <a class='file' href='#' data-file='10-capstone/dashboard.py'>dashboard.py</a>.</p>
+<p><strong>Bài tốt nghiệp.</strong> Không nhìn tài liệu, trả lời ba câu ở khối 0 cho capstone này. Rồi vẽ kiến trúc cho hệ thống bạn đang làm: đơn hàng từ Postgres → warehouse → dashboard doanh thu hằng ngày.</p>
+<label class='done'><input type='checkbox' data-block='8'> Đã xong khối 8</label></section>
+<section><h2 id='đáp-án-bài-tập-cohort-2026'>Đáp án bài tập cohort 2026</h2>
+<p>Bài tập để tự học, nên hãy thử trước khi mở.</p>
+<details><summary>Mở đáp án</summary>
+<div class='scroll'><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Đáp án</th>
+<th>Kiểm chứng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Docker, SQL</td>
+<td>Q1 xem bằng <code>docker run --rm python:3.13 pip --version</code>, Q2 <code>db:5432</code> (hoặc <code>postgres:5432</code>), Q3 8.007, Q4 2025-11-14, Q5 East Harlem North, Q6 Yorkville West, Q7 <code>init</code>, <code>apply -auto-approve</code>, <code>destroy</code></td>
+<td>Q3–Q6 đã chạy; Q1 chưa chạy</td>
+</tr>
+<tr>
+<td>2. Kestra</td>
+<td>Q1 128,3 MiB, Q2 <code>green_tripdata_2020-04.csv</code>, Q3 24.648.499, Q4 1.734.051, Q5 1.925.152, Q6 <code>America/New_York</code></td>
+<td>Q1, Q3–Q5 đã chạy</td>
+</tr>
+<tr>
+<td>3. BigQuery</td>
+<td>Q1 20.332.093, Q2 0 MB và 155,12 MB, Q3 columnar, Q4 8.333, Q5 partition dropoff + cluster VendorID, Q6 310,24 và 26,84 MB, Q7 GCP Bucket, Q8 False, Q9 0 byte</td>
+<td>Q1, Q4 đã chạy; Q2, Q6 tính theo công thức</td>
+</tr>
+<tr>
+<td>4. dbt</td>
+<td>Q1 chỉ <code>int_trips_unioned</code>, Q2 fail, Q3 12.184, Q4 East Harlem North, Q5 384.624, Q6 43.244.693</td>
+<td>Q3–Q6 đã chạy; Q3 tính số nhóm trực tiếp, không build đủ 2 năm yellow</td>
+</tr>
+<tr>
+<td>5. Bruin</td>
+<td>Q1 <code>.bruin.yml</code> + <code>pipeline/</code> có <code>pipeline.yml</code> và <code>assets/</code>, Q2 <code>time_interval</code>, Q3 <code>--var 'taxi_types=[&quot;yellow&quot;]'</code>, Q4 <code>--downstream</code>, Q5 <code>not_null</code>, Q6 <code>bruin lineage</code>, Q7 <code>--full-refresh</code></td>
+<td>Theo tài liệu khoá; Q2, Q5, Q7 có dùng trong lab</td>
+</tr>
+<tr>
+<td>6. Spark</td>
+<td>Q2 25MB, Q3 162.604, Q4 90,6 giờ, Q5 cổng 4040, Q6 Governor's Island (đồng hạng với Arden Heights)</td>
+<td>Đã chạy; Q1 ra 4.3.0 vì bản mới hơn</td>
+</tr>
+<tr>
+<td>7. Streaming</td>
+<td>Q1 v25.3.9, Q2 10 giây, Q3 8.506, Q4 zone 74, Q5 81, Q6 2025-10-16 18:00</td>
+<td>Đã chạy. Gửi đúng thứ tự thì Q5 ra 82</td>
+</tr>
+<tr>
+<td>dlt</td>
+<td>Chưa có đáp án</td>
+<td>API của khoá đang hỏng</td>
+</tr>
+</tbody>
+</table></div>
+<p>Muốn tự kiểm lại Kestra Q1, Q3–Q5 và dbt Q3, Q6: <code>python lab/fetch.py full</code> (tải thêm khoảng 2–3GB), rồi <code>python lab/verify_full.py</code>.</p>
+</details>
+</section>
+<section><h2 id='phần-chưa-làm-được-ở-local'>Phần chưa làm được ở local</h2>
+<p>Những mục này cần tài khoản cloud hoặc API key của bạn, nên tôi <strong>chưa chạy</strong>:</p>
+<div class='scroll'><table>
+<thead>
+<tr>
+<th>Mục</th>
+<th>Cần biết gì</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BigQuery thật</td>
+<td>Đặt <code>use_emulator = false</code> trong Terraform. SQL gần như giống DuckDB, thêm <code>PARTITION BY</code>, <code>CLUSTER BY</code> khi tạo bảng</td>
+</tr>
+<tr>
+<td>BigQuery ML</td>
+<td><code>CREATE MODEL ... AS SELECT</code>. Huấn luyện mô hình cơ bản bằng SQL. Biết là có, tra khi cần</td>
+</tr>
+<tr>
+<td>Dataproc</td>
+<td>Spark do Google quản lý. Code giữ nguyên, đổi đường dẫn thành <code>gs://</code> và nộp bằng <code>gcloud dataproc jobs submit</code></td>
+</tr>
+<tr>
+<td>dbt Cloud, Bruin Cloud</td>
+<td>Bản hosted: thêm lịch chạy, CI, giao diện. Khái niệm không đổi</td>
+</tr>
+<tr>
+<td>Looker Studio, Metabase</td>
+<td>BI kéo thả trên bảng mart. Capstone dùng Streamlit thay thế</td>
+</tr>
+<tr>
+<td>Kestra AI Copilot, RAG</td>
+<td>Cần API key Gemini. Sinh YAML flow từ mô tả</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section><h2 id='nếu-vẫn-muốn-xem-video'>Nếu vẫn muốn xem video</h2>
+<p>Chỉ 7 video này đáng thời gian của bạn, tổng khoảng 65 phút, xem ở tốc độ 1.75x:</p>
+<ul>
+<li><a href='https://www.youtube.com/watch?v=-CqXf7vhhDs' target='_blank' rel='noopener'>Partition và clustering</a> (8 phút), <a href='https://www.youtube.com/watch?v=eduHi1inM4s' target='_blank' rel='noopener'>BigQuery internals</a> (6 phút)</li>
+<li><a href='https://www.youtube.com/watch?v=uF76d5EmdtU' target='_blank' rel='noopener'>Analytics engineering basics</a> (7 phút)</li>
+<li><a href='https://www.youtube.com/watch?v=1pu_C_oOAMA' target='_blank' rel='noopener'>Scheduling và backfill</a> (5 phút)</li>
+<li><a href='https://www.youtube.com/watch?v=68CipcZt7ZA' target='_blank' rel='noopener'>Anatomy of a Spark cluster</a> (8 phút), <a href='https://www.youtube.com/watch?v=9qrDsY_2COo' target='_blank' rel='noopener'>GroupBy</a> (15 phút), <a href='https://www.youtube.com/watch?v=lu7TrqAWuH4' target='_blank' rel='noopener'>Joins</a> (17 phút)</li>
+</ul>
+</section>
+<section><h2 id='chứng-chỉ'>Chứng chỉ</h2>
+<p>Chỉ cấp cho người học theo cohort trực tiếp và nộp dự án cuối khoá. Cohort 2027 bắt đầu ngày 18/01/2027. Dự án không được dùng dữ liệu taxi, và phải là bài của chính bạn: hãy lấy capstone làm mẫu cấu trúc, chọn dataset khác và tự viết.</p>
+<p>Lưu ý: nhánh <code>main</code> của repo đang viết lại cho 2027, phần lớn bài mới chỉ có khung. Nội dung đầy đủ nằm ở <a href='https://github.com/DataTalksClub/data-engineering-zoomcamp/tree/main/cohorts/2026' target='_blank' rel='noopener'>cohorts/2026</a>.</p>
+</section>
+<section><h2 id='dọn-dẹp-khi-học-xong'>Dọn dẹp khi học xong</h2>
+<p>Xoá container và toàn bộ dữ liệu lab (không đụng các project Docker khác của bạn):</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker compose --profile kestra --profile stream --profile cloud down -v
+</code></pre></div><p>Trả lại khoảng 10GB image:</p>
+<div class='cmd powershell'><div class='bar'><span>PowerShell</span><button type='button' class='copy'>Chép</button></div><pre><code>docker rmi de-lab de-pyflink taxi-ingest kestra/kestra:v1.1 redpandadata/redpanda:v25.3.9 fsouza/fake-gcs-server hashicorp/terraform:1.13
+</code></pre></div></section>
+</main>
+<dialog id="viewer" aria-labelledby="vname">
+  <header><strong id="vname"></strong><button type="button" id="vcopy">Chép</button><button type="button" id="vclose">Đóng</button></header>
+  <pre tabindex="0"><code id="vcode"></code></pre>
+</dialog>
+<script type="application/json" id="files">{"01-docker-sql-terraform/ingest.py": "\"\"\"Module 1: Parquet -> Postgres, idempotent theo (bảng, tháng).\n\nKhác bản của khoá học (pandas.to_sql + if_exists='replace'):\n  * COPY thay vì INSERT: nhanh hơn hàng chục lần.\n  * delete + insert trong 1 transaction: chạy lại bao nhiêu lần cũng ra cùng kết quả, không nhân đôi dòng.\n\"\"\"\nimport io\nimport os\n\nimport click\nimport psycopg\nimport pyarrow as pa\nimport pyarrow.csv as pacsv\nimport pyarrow.parquet as pq\nfrom psycopg import sql\n\nPG_TYPES = [\n    (pa.types.is_timestamp, \"timestamp\"),\n    (pa.types.is_integer, \"bigint\"),\n    (pa.types.is_floating, \"double precision\"),\n]\n\n\ndef pg_type(t):\n    return next((name for match, name in PG_TYPES if match(t)), \"text\")\n\n\n@click.command()\n@click.option(\"--file\", \"path\", required=True, help=\"File parquet nguồn\")\n@click.option(\"--table\", required=True)\n@click.option(\"--partition\", required=True, help=\"Nhãn lô, ví dụ 2025-11. Chạy lại cùng nhãn = ghi đè lô đó\")\n@click.option(\"--dsn\", default=lambda: os.getenv(\"PG_DSN\", \"postgresql://root:root@postgres:5432/ny_taxi\"))\ndef run(path, table, partition, dsn):\n    pf = pq.ParquetFile(path)\n    schema = pf.schema_arrow\n    tbl = sql.Identifier(table)\n    cols = [f.name.lower() for f in schema]\n    ddl = sql.SQL(\", \").join(\n        sql.SQL(\"{} {}\").format(sql.Identifier(c), sql.SQL(pg_type(f.type))) for c, f in zip(cols, schema)\n    )\n    with psycopg.connect(dsn) as conn, conn.cursor() as cur:  # hết khối with mới commit; lỗi thì rollback\n        cur.execute(sql.SQL(\"CREATE TABLE IF NOT EXISTS {} ({}, _partition text)\").format(tbl, ddl))\n        cur.execute(sql.SQL(\"DELETE FROM {} WHERE _partition = %s\").format(tbl), (partition,))\n        deleted, total = cur.rowcount, 0\n        copy_sql = sql.SQL(\"COPY {} ({}, _partition) FROM STDIN (FORMAT csv)\").format(\n            tbl, sql.SQL(\", \").join(map(sql.Identifier, cols))\n        )\n        with cur.copy(copy_sql) as copy:\n            for batch in pf.iter_batches(100_000):  # stream từng lô, không nạp cả file vào RAM\n                batch = batch.append_column(\"_partition\", pa.array([partition] * len(batch)))\n                buf = io.BytesIO()\n                pacsv.write_csv(batch, buf, pacsv.WriteOptions(include_header=False))\n                copy.write(buf.getvalue())\n                total += len(batch)\n    print(f\"{table}[{partition}]: xoá {deleted:,} dòng cũ, nạp {total:,} dòng\")\n\n\nif __name__ == \"__main__\":\n    run()\n", "01-docker-sql-terraform/homework.sql": "-- Bài tập module 1. Chạy: docker compose exec postgres psql -U root -d ny_taxi -f /work/01-docker-sql-terraform/homework.sql\n\n\\echo Q3: chuyến <= 1 dặm trong 11/2025\nSELECT count(*) FROM green_trips\nWHERE lpep_pickup_datetime >= '2025-11-01' AND lpep_pickup_datetime < '2025-12-01'\n  AND trip_distance <= 1;\n\n\\echo Q4: ngày có chuyến dài nhất (bỏ lỗi >= 100 dặm)\nSELECT lpep_pickup_datetime::date AS day, max(trip_distance) AS longest\nFROM green_trips WHERE trip_distance < 100\nGROUP BY 1 ORDER BY 2 DESC LIMIT 1;\n\n\\echo Q5: zone đón có tổng total_amount lớn nhất ngày 18/11\nSELECT z.zone, round(sum(t.total_amount)::numeric, 2) AS revenue\nFROM green_trips t JOIN zones z ON z.locationid = t.pulocationid\nWHERE t.lpep_pickup_datetime::date = '2025-11-18'\nGROUP BY 1 ORDER BY 2 DESC LIMIT 1;\n\n\\echo Q6: đón ở East Harlem North, zone trả nào có tip lớn nhất\nSELECT dz.zone, t.tip_amount\nFROM green_trips t\nJOIN zones pz ON pz.locationid = t.pulocationid\nJOIN zones dz ON dz.locationid = t.dolocationid\nWHERE pz.zone = 'East Harlem North'\n  AND t.lpep_pickup_datetime >= '2025-11-01' AND t.lpep_pickup_datetime < '2025-12-01'\nORDER BY t.tip_amount DESC LIMIT 1;\n\n\\echo Window function: top 3 zone doanh thu mỗi ngày (2 ngày đầu tháng)\nWITH daily AS (\n  SELECT lpep_pickup_datetime::date AS day, z.zone, sum(total_amount) AS revenue\n  FROM green_trips t JOIN zones z ON z.locationid = t.pulocationid\n  WHERE lpep_pickup_datetime >= '2025-11-01' AND lpep_pickup_datetime < '2025-11-03'\n  GROUP BY 1, 2\n)\nSELECT * FROM (\n  SELECT *, rank() OVER (PARTITION BY day ORDER BY revenue DESC) AS rk FROM daily\n) x WHERE rk <= 3 ORDER BY day, rk;\n", "01-docker-sql-terraform/terraform/main.tf": "terraform {\n  required_providers {\n    google = {\n      source  = \"hashicorp/google\"\n      version = \"~> 5.6\"\n    }\n  }\n}\n\n# use_emulator = true : trỏ provider vào container giả lập, không cần tài khoản GCP.\n# use_emulator = false: chạy thật, xác thực bằng `gcloud auth application-default login`.\nprovider \"google\" {\n  project                 = var.project\n  region                  = var.region\n  access_token            = var.use_emulator ? \"local-emulator\" : null\n  storage_custom_endpoint = var.use_emulator ? \"http://gcs:4443/storage/v1/\" : null\n}\n\nresource \"google_storage_bucket\" \"lake\" {\n  name          = var.bucket_name\n  location      = var.location\n  force_destroy = true # chỉ hợp cho lab: destroy xoá luôn dữ liệu bên trong\n\n  lifecycle_rule {\n    condition { age = 1 }\n    action { type = \"AbortIncompleteMultipartUpload\" }\n  }\n}\n\n# Chỉ tạo khi chạy với GCP thật: provider google bị crash với BigQuery emulator.\nresource \"google_bigquery_dataset\" \"warehouse\" {\n  count      = var.use_emulator ? 0 : 1\n  dataset_id = var.dataset_id\n  location   = var.location\n}\n\noutput \"bucket_url\" { value = google_storage_bucket.lake.url }\noutput \"dataset\" { value = one(google_bigquery_dataset.warehouse[*].id) }\n", "02-kestra/flows/05_postgres_taxi_scheduled.yaml": "id: 05_postgres_taxi_scheduled\nnamespace: zoomcamp\ndescription: |\n  Best to add a label `backfill:true` from the UI to track executions created via a backfill.\n  CSV data used here comes from: https://github.com/DataTalksClub/nyc-tlc-data/releases\n\nconcurrency:\n  limit: 1\n\ninputs:\n  - id: taxi\n    type: SELECT\n    displayName: Select taxi type\n    values: [yellow, green]\n    defaults: yellow\n\nvariables:\n  file: \"{{inputs.taxi}}_tripdata_{{trigger.date | date('yyyy-MM')}}.csv\"\n  staging_table: \"public.{{inputs.taxi}}_tripdata_staging\"\n  table: \"public.{{inputs.taxi}}_tripdata\"\n  data: \"{{outputs.extract.outputFiles[inputs.taxi ~ '_tripdata_' ~ (trigger.date | date('yyyy-MM')) ~ '.csv']}}\"\n\ntasks:\n  - id: set_label\n    type: io.kestra.plugin.core.execution.Labels\n    labels:\n      file: \"{{render(vars.file)}}\"\n      taxi: \"{{inputs.taxi}}\"\n\n  - id: extract\n    type: io.kestra.plugin.scripts.shell.Commands\n    outputFiles:\n      - \"*.csv\"\n    taskRunner:\n      type: io.kestra.plugin.core.runner.Process\n    commands:\n      - wget -qO- https://github.com/DataTalksClub/nyc-tlc-data/releases/download/{{inputs.taxi}}/{{render(vars.file)}}.gz | gunzip > {{render(vars.file)}}\n\n  - id: if_yellow_taxi\n    type: io.kestra.plugin.core.flow.If\n    condition: \"{{inputs.taxi == 'yellow'}}\"\n    then:\n      - id: yellow_create_table\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          CREATE TABLE IF NOT EXISTS {{render(vars.table)}} (\n              unique_row_id          text,\n              filename               text,\n              VendorID               text,\n              tpep_pickup_datetime   timestamp,\n              tpep_dropoff_datetime  timestamp,\n              passenger_count        integer,\n              trip_distance          double precision,\n              RatecodeID             text,\n              store_and_fwd_flag     text,\n              PULocationID           text,\n              DOLocationID           text,\n              payment_type           integer,\n              fare_amount            double precision,\n              extra                  double precision,\n              mta_tax                double precision,\n              tip_amount             double precision,\n              tolls_amount           double precision,\n              improvement_surcharge  double precision,\n              total_amount           double precision,\n              congestion_surcharge   double precision\n          );\n\n      - id: yellow_create_staging_table\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          CREATE TABLE IF NOT EXISTS {{render(vars.staging_table)}} (\n              unique_row_id          text,\n              filename               text,\n              VendorID               text,\n              tpep_pickup_datetime   timestamp,\n              tpep_dropoff_datetime  timestamp,\n              passenger_count        integer,\n              trip_distance          double precision,\n              RatecodeID             text,\n              store_and_fwd_flag     text,\n              PULocationID           text,\n              DOLocationID           text,\n              payment_type           integer,\n              fare_amount            double precision,\n              extra                  double precision,\n              mta_tax                double precision,\n              tip_amount             double precision,\n              tolls_amount           double precision,\n              improvement_surcharge  double precision,\n              total_amount           double precision,\n              congestion_surcharge   double precision\n          );\n\n      - id: yellow_truncate_staging_table\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          TRUNCATE TABLE {{render(vars.staging_table)}};\n\n      - id: yellow_copy_in_to_staging_table\n        type: io.kestra.plugin.jdbc.postgresql.CopyIn\n        format: CSV\n        from: \"{{render(vars.data)}}\"\n        table: \"{{render(vars.staging_table)}}\"\n        header: true\n        columns: [VendorID,tpep_pickup_datetime,tpep_dropoff_datetime,passenger_count,trip_distance,RatecodeID,store_and_fwd_flag,PULocationID,DOLocationID,payment_type,fare_amount,extra,mta_tax,tip_amount,tolls_amount,improvement_surcharge,total_amount,congestion_surcharge]\n\n      - id: yellow_add_unique_id_and_filename\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          UPDATE {{render(vars.staging_table)}}\n          SET \n            unique_row_id = md5(\n              COALESCE(CAST(VendorID AS text), '') ||\n              COALESCE(CAST(tpep_pickup_datetime AS text), '') || \n              COALESCE(CAST(tpep_dropoff_datetime AS text), '') || \n              COALESCE(PULocationID, '') || \n              COALESCE(DOLocationID, '') || \n              COALESCE(CAST(fare_amount AS text), '') || \n              COALESCE(CAST(trip_distance AS text), '')      \n            ),\n            filename = '{{render(vars.file)}}';\n\n      - id: yellow_merge_data\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          MERGE INTO {{render(vars.table)}} AS T\n          USING {{render(vars.staging_table)}} AS S\n          ON T.unique_row_id = S.unique_row_id\n          WHEN NOT MATCHED THEN\n            INSERT (\n              unique_row_id, filename, VendorID, tpep_pickup_datetime, tpep_dropoff_datetime,\n              passenger_count, trip_distance, RatecodeID, store_and_fwd_flag, PULocationID,\n              DOLocationID, payment_type, fare_amount, extra, mta_tax, tip_amount, tolls_amount,\n              improvement_surcharge, total_amount, congestion_surcharge\n            )\n            VALUES (\n              S.unique_row_id, S.filename, S.VendorID, S.tpep_pickup_datetime, S.tpep_dropoff_datetime,\n              S.passenger_count, S.trip_distance, S.RatecodeID, S.store_and_fwd_flag, S.PULocationID,\n              S.DOLocationID, S.payment_type, S.fare_amount, S.extra, S.mta_tax, S.tip_amount, S.tolls_amount,\n              S.improvement_surcharge, S.total_amount, S.congestion_surcharge\n            );\n\n  - id: if_green_taxi\n    type: io.kestra.plugin.core.flow.If\n    condition: \"{{inputs.taxi == 'green'}}\"\n    then:\n      - id: green_create_table\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          CREATE TABLE IF NOT EXISTS {{render(vars.table)}} (\n              unique_row_id          text,\n              filename               text,\n              VendorID               text,\n              lpep_pickup_datetime   timestamp,\n              lpep_dropoff_datetime  timestamp,\n              store_and_fwd_flag     text,\n              RatecodeID             text,\n              PULocationID           text,\n              DOLocationID           text,\n              passenger_count        integer,\n              trip_distance          double precision,\n              fare_amount            double precision,\n              extra                  double precision,\n              mta_tax                double precision,\n              tip_amount             double precision,\n              tolls_amount           double precision,\n              ehail_fee              double precision,\n              improvement_surcharge  double precision,\n              total_amount           double precision,\n              payment_type           integer,\n              trip_type              integer,\n              congestion_surcharge   double precision\n          );\n\n      - id: green_create_staging_table\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          CREATE TABLE IF NOT EXISTS {{render(vars.staging_table)}} (\n              unique_row_id          text,\n              filename               text,\n              VendorID               text,\n              lpep_pickup_datetime   timestamp,\n              lpep_dropoff_datetime  timestamp,\n              store_and_fwd_flag     text,\n              RatecodeID             text,\n              PULocationID           text,\n              DOLocationID           text,\n              passenger_count        integer,\n              trip_distance          double precision,\n              fare_amount            double precision,\n              extra                  double precision,\n              mta_tax                double precision,\n              tip_amount             double precision,\n              tolls_amount           double precision,\n              ehail_fee              double precision,\n              improvement_surcharge  double precision,\n              total_amount           double precision,\n              payment_type           integer,\n              trip_type              integer,\n              congestion_surcharge   double precision\n          );\n\n      - id: green_truncate_staging_table\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          TRUNCATE TABLE {{render(vars.staging_table)}};\n\n      - id: green_copy_in_to_staging_table\n        type: io.kestra.plugin.jdbc.postgresql.CopyIn\n        format: CSV\n        from: \"{{render(vars.data)}}\"\n        table: \"{{render(vars.staging_table)}}\"\n        header: true\n        columns: [VendorID,lpep_pickup_datetime,lpep_dropoff_datetime,store_and_fwd_flag,RatecodeID,PULocationID,DOLocationID,passenger_count,trip_distance,fare_amount,extra,mta_tax,tip_amount,tolls_amount,ehail_fee,improvement_surcharge,total_amount,payment_type,trip_type,congestion_surcharge]\n\n      - id: green_add_unique_id_and_filename\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          UPDATE {{render(vars.staging_table)}}\n          SET \n            unique_row_id = md5(\n              COALESCE(CAST(VendorID AS text), '') ||\n              COALESCE(CAST(lpep_pickup_datetime AS text), '') || \n              COALESCE(CAST(lpep_dropoff_datetime AS text), '') || \n              COALESCE(PULocationID, '') || \n              COALESCE(DOLocationID, '') || \n              COALESCE(CAST(fare_amount AS text), '') || \n              COALESCE(CAST(trip_distance AS text), '')      \n            ),\n            filename = '{{render(vars.file)}}';\n\n      - id: green_merge_data\n        type: io.kestra.plugin.jdbc.postgresql.Queries\n        sql: |\n          MERGE INTO {{render(vars.table)}} AS T\n          USING {{render(vars.staging_table)}} AS S\n          ON T.unique_row_id = S.unique_row_id\n          WHEN NOT MATCHED THEN\n            INSERT (\n              unique_row_id, filename, VendorID, lpep_pickup_datetime, lpep_dropoff_datetime,\n              store_and_fwd_flag, RatecodeID, PULocationID, DOLocationID, passenger_count,\n              trip_distance, fare_amount, extra, mta_tax, tip_amount, tolls_amount, ehail_fee,\n              improvement_surcharge, total_amount, payment_type, trip_type, congestion_surcharge\n            )\n            VALUES (\n              S.unique_row_id, S.filename, S.VendorID, S.lpep_pickup_datetime, S.lpep_dropoff_datetime,\n              S.store_and_fwd_flag, S.RatecodeID, S.PULocationID, S.DOLocationID, S.passenger_count,\n              S.trip_distance, S.fare_amount, S.extra, S.mta_tax, S.tip_amount, S.tolls_amount, S.ehail_fee,\n              S.improvement_surcharge, S.total_amount, S.payment_type, S.trip_type, S.congestion_surcharge\n            );\n  \n  - id: purge_files\n    type: io.kestra.plugin.core.storage.PurgeCurrentExecutionFiles\n    description: To avoid cluttering your storage, we will remove the downloaded files\n\npluginDefaults:\n  - type: io.kestra.plugin.jdbc.postgresql\n    values:\n      url: jdbc:postgresql://postgres:5432/ny_taxi\n      username: root\n      password: root\n\ntriggers:\n  - id: green_schedule\n    type: io.kestra.plugin.core.trigger.Schedule\n    cron: \"0 9 1 * *\"\n    inputs:\n      taxi: green\n\n  - id: yellow_schedule\n    type: io.kestra.plugin.core.trigger.Schedule\n    cron: \"0 10 1 * *\"\n    inputs:\n      taxi: yellow\n", "03-warehouse/iceberg_lab.py": "\"\"\"Lakehouse trong 60 dòng: Iceberg = file Parquet + metadata + 1 con trỏ atomic nằm ở catalog.\"\"\"\nimport shutil\n\nimport pyarrow as pa\nimport pyarrow.compute as pc\nimport pyarrow.parquet as pq\nfrom pyiceberg.catalog.sql import SqlCatalog\nfrom pyiceberg.exceptions import CommitFailedException\nfrom pyiceberg.types import StringType\n\nROOT = \"/data/iceberg\"\nshutil.rmtree(ROOT, ignore_errors=True)\n__import__(\"os\").makedirs(ROOT)\ncatalog = SqlCatalog(\"local\", uri=f\"sqlite:///{ROOT}/catalog.db\", warehouse=f\"file://{ROOT}\")\ncatalog.create_namespace(\"taxi\")\n\ncols = [\"VendorID\", \"tpep_pickup_datetime\", \"PULocationID\", \"total_amount\"]\njan, feb = (pq.read_table(f\"/data/raw/yellow_2024/2024-0{m}.parquet\", columns=cols).slice(0, 100_000) for m in (1, 2))\ncount = lambda **kw: catalog.load_table(\"taxi.trips\").scan(**kw).to_arrow().num_rows\n\nt = catalog.create_table(\"taxi.trips\", schema=jan.schema)\nt.append(jan)\nv1 = t.current_snapshot().snapshot_id\nt.append(feb)\nprint(f\"1. Sau 2 lần append: {count():,} dòng, {len(t.snapshots())} snapshot\")\n\nt.delete(\"total_amount < 0\")\nprint(f\"2. DELETE trên data lake: còn {count():,} dòng\")\nprint(f\"3. Time travel về snapshot đầu: {count(snapshot_id=v1):,} dòng\")\n\nwith t.update_schema() as u:\n    u.add_column(\"source\", StringType())\nprint(f\"4. Schema evolution (không ghi lại file nào): {t.schema().column_names}\")\n\na, b = catalog.load_table(\"taxi.trips\"), catalog.load_table(\"taxi.trips\")\nfill = lambda tbl: tbl.append_column(\"source\", pa.array([\"demo\"] * len(tbl)))\na.append(fill(jan.slice(0, 10)))\ntry:\n    b.append(fill(jan.slice(0, 10)))  # b vẫn cầm metadata cũ\n    print(\"5. Hai writer: thư viện tự refresh và retry, cả hai commit đều thành công\")\nexcept CommitFailedException as e:\n    print(f\"5. Hai writer: người đến sau bị từ chối (optimistic concurrency) -> {str(e)[:90]}\")\n\nprint(\"6. Lịch sử commit:\")\nfor s in catalog.load_table(\"taxi.trips\").snapshots():\n    print(\"  \", s.snapshot_id, s.summary.operation.value, \"tổng dòng:\", s.summary[\"total-records\"])\n", "04-dbt/taxi_rides_ny/models/staging/sources.yml": "sources:\n  - name: raw\n    description: Raw taxi trip data from NYC TLC\n    database: |\n      {%- if target.type == 'bigquery' -%}\n        {{ env_var('GCP_PROJECT_ID', 'please-add-your-gcp-project-id-here') }}\n      {%- else -%}\n        taxi_rides_ny\n      {%- endif -%}\n    schema: |\n      {%- if target.type == 'bigquery' -%}\n        nytaxi\n      {%- else -%}\n        prod\n      {%- endif -%}\n    tables:\n      - name: green_tripdata\n        description: Raw green taxi trip records\n        columns:\n          - name: vendorid\n            description: \"Taxi technology provider (1 = Creative Mobile Technologies, 2 = VeriFone Inc.) - Note: Raw data may contain nulls, filtered in staging\"\n          - name: lpep_pickup_datetime\n            description: Date and time when the meter was engaged\n          - name: lpep_dropoff_datetime\n            description: Date and time when the meter was disengaged\n          - name: passenger_count\n            description: Number of passengers in the vehicle\n          - name: trip_distance\n            description: Trip distance in miles\n          - name: pulocationid\n            description: TLC Taxi Zone where the meter was engaged\n          - name: dolocationid\n            description: TLC Taxi Zone where the meter was disengaged\n          - name: ratecodeid\n            description: Rate code (1=Standard, 2=JFK, 3=Newark, 4=Nassau/Westchester, 5=Negotiated, 6=Group)\n          - name: store_and_fwd_flag\n            description: Trip record held in vehicle memory (Y/N)\n          - name: payment_type\n            description: Payment method (1=Credit card, 2=Cash, 3=No charge, 4=Dispute, 5=Unknown, 6=Voided)\n          - name: fare_amount\n            description: Time and distance fare\n          - name: extra\n            description: Miscellaneous extras and surcharges\n          - name: mta_tax\n            description: MTA tax\n          - name: tip_amount\n            description: Tip amount (credit card only)\n          - name: tolls_amount\n            description: Total tolls paid\n          - name: improvement_surcharge\n            description: Improvement surcharge\n          - name: total_amount\n            description: Total amount charged\n          - name: trip_type\n            description: Trip type (1=Street-hail, 2=Dispatch)\n          - name: ehail_fee\n            description: E-hail fee\n\n        config:\n          loaded_at_field: lpep_pickup_datetime\n      - name: yellow_tripdata\n        description: Raw yellow taxi trip records\n        columns:\n          - name: vendorid\n            description: \"Taxi technology provider (1 = Creative Mobile Technologies, 2 = VeriFone Inc.) - Note: Raw data may contain nulls, filtered in staging\"\n          - name: tpep_pickup_datetime\n            description: Date and time when the meter was engaged\n          - name: tpep_dropoff_datetime\n            description: Date and time when the meter was disengaged\n          - name: passenger_count\n            description: Number of passengers in the vehicle\n          - name: trip_distance\n            description: Trip distance in miles\n          - name: pulocationid\n            description: TLC Taxi Zone where the meter was engaged\n          - name: dolocationid\n            description: TLC Taxi Zone where the meter was disengaged\n          - name: ratecodeid\n            description: Rate code (1=Standard, 2=JFK, 3=Newark, 4=Nassau/Westchester, 5=Negotiated, 6=Group)\n          - name: store_and_fwd_flag\n            description: Trip record held in vehicle memory (Y/N)\n          - name: payment_type\n            description: Payment method (1=Credit card, 2=Cash, 3=No charge, 4=Dispute, 5=Unknown, 6=Voided)\n          - name: fare_amount\n            description: Time and distance fare\n          - name: extra\n            description: Miscellaneous extras and surcharges\n          - name: mta_tax\n            description: MTA tax\n          - name: tip_amount\n            description: Tip amount (credit card only)\n          - name: tolls_amount\n            description: Total tolls paid\n          - name: improvement_surcharge\n            description: Improvement surcharge\n          - name: total_amount\n            description: Total amount charged\n        config:\n          loaded_at_field: tpep_pickup_datetime\n      - name: fhv_tripdata\n        description: Raw For-Hire Vehicle trips (bài tập Q6)\n    config:\n      freshness:\n        warn_after: {count: 24, period: hour}\n        error_after: {count: 48, period: hour}\n", "04-dbt/taxi_rides_ny/models/staging/stg_green_tripdata.sql": "with source as (\n    select * from {{ source('raw', 'green_tripdata') }}\n),\n\nrenamed as (\n    select\n        -- identifiers\n        cast(vendorid as integer) as vendor_id,\n        {{ safe_cast('ratecodeid', 'integer') }} as rate_code_id,\n        cast(pulocationid as integer) as pickup_location_id,\n        cast(dolocationid as integer) as dropoff_location_id,\n\n        -- timestamps\n        cast(lpep_pickup_datetime as timestamp) as pickup_datetime,  -- lpep = Licensed Passenger Enhancement Program (green taxis)\n        cast(lpep_dropoff_datetime as timestamp) as dropoff_datetime,\n\n        -- trip info\n        cast(store_and_fwd_flag as string) as store_and_fwd_flag,\n        cast(passenger_count as integer) as passenger_count,\n        cast(trip_distance as numeric) as trip_distance,\n        {{ safe_cast('trip_type', 'integer') }} as trip_type,\n\n        -- payment info\n        cast(fare_amount as numeric) as fare_amount,\n        cast(extra as numeric) as extra,\n        cast(mta_tax as numeric) as mta_tax,\n        cast(tip_amount as numeric) as tip_amount,\n        cast(tolls_amount as numeric) as tolls_amount,\n        cast(ehail_fee as numeric) as ehail_fee,\n        cast(improvement_surcharge as numeric) as improvement_surcharge,\n        cast(total_amount as numeric) as total_amount,\n        {{ safe_cast('payment_type', 'integer') }} as payment_type\n    from source\n    -- Filter out records with null vendor_id (data quality requirement)\n    where vendorid is not null\n)\n\nselect * from renamed\n\n-- Sample records for dev environment using deterministic date filter\n{% if target.name == 'dev' %}\nwhere pickup_datetime >= '2019-01-01' and pickup_datetime < '2019-02-01'\n{% endif %}\n", "04-dbt/taxi_rides_ny/models/intermediate/int_trips.sql": "-- Enrich and deduplicate trip data\n-- Demonstrates enrichment and surrogate key generation\n-- Note: Data quality analysis available in analyses/trips_data_quality.sql\n\nwith unioned as (\n    select * from {{ ref('int_trips_unioned') }}\n),\n\npayment_types as (\n    select * from {{ ref('payment_type_lookup') }}\n),\n\ncleaned_and_enriched as (\n    select\n        -- Generate unique trip identifier (surrogate key pattern)\n        {{ dbt_utils.generate_surrogate_key(['u.vendor_id', 'u.pickup_datetime', 'u.pickup_location_id', 'u.service_type']) }} as trip_id,\n\n        -- Identifiers\n        u.vendor_id,\n        u.service_type,\n        u.rate_code_id,\n\n        -- Location IDs\n        u.pickup_location_id,\n        u.dropoff_location_id,\n\n        -- Timestamps\n        u.pickup_datetime,\n        u.dropoff_datetime,\n\n        -- Trip details\n        u.store_and_fwd_flag,\n        u.passenger_count,\n        u.trip_distance,\n        u.trip_type,\n\n        -- Payment breakdown\n        u.fare_amount,\n        u.extra,\n        u.mta_tax,\n        u.tip_amount,\n        u.tolls_amount,\n        u.ehail_fee,\n        u.improvement_surcharge,\n        u.total_amount,\n\n        -- Enrich with payment type description\n        coalesce(u.payment_type, 0) as payment_type,\n        coalesce(pt.description, 'Unknown') as payment_type_description\n\n    from unioned u\n    left join payment_types pt\n        on coalesce(u.payment_type, 0) = pt.payment_type\n)\n\nselect * from cleaned_and_enriched\n\n-- Deduplicate: if multiple trips match (same vendor, second, location, service), keep first\nqualify row_number() over(\n    partition by vendor_id, pickup_datetime, pickup_location_id, service_type\n    order by dropoff_datetime\n) = 1\n", "04-dbt/taxi_rides_ny/models/marts/fct_trips.sql": "{{\n  config(\n    materialized='incremental',\n    unique_key='trip_id',\n    incremental_strategy='merge',\n    on_schema_change='append_new_columns'  )\n}}\n\n-- Fact table containing all taxi trips enriched with zone information\n-- This is a classic star schema design: fact table (trips) joined to dimension table (zones)\n-- Materialized incrementally to handle large datasets efficiently\n\nselect\n    -- Trip identifiers\n    trips.trip_id,\n    trips.vendor_id,\n    trips.service_type,\n    trips.rate_code_id,\n\n    -- Location details (enriched with human-readable zone names from dimension)\n    trips.pickup_location_id,\n    pz.borough as pickup_borough,\n    pz.zone as pickup_zone,\n    trips.dropoff_location_id,\n    dz.borough as dropoff_borough,\n    dz.zone as dropoff_zone,\n\n    -- Trip timing\n    trips.pickup_datetime,\n    trips.dropoff_datetime,\n    trips.store_and_fwd_flag,\n\n    -- Trip metrics\n    trips.passenger_count,\n    trips.trip_distance,\n    trips.trip_type,\n    {{ get_trip_duration_minutes('trips.pickup_datetime', 'trips.dropoff_datetime') }} as trip_duration_minutes,\n\n    -- Payment breakdown\n    trips.fare_amount,\n    trips.extra,\n    trips.mta_tax,\n    trips.tip_amount,\n    trips.tolls_amount,\n    trips.ehail_fee,\n    trips.improvement_surcharge,\n    trips.total_amount,\n    trips.payment_type,\n    trips.payment_type_description\n\nfrom {{ ref('int_trips') }} as trips\n-- LEFT JOIN preserves all trips even if zone information is missing or unknown\nleft join {{ ref('dim_zones') }} as pz\n    on trips.pickup_location_id = pz.location_id\nleft join {{ ref('dim_zones') }} as dz\n    on trips.dropoff_location_id = dz.location_id\n\n{% if is_incremental() %}\n  -- Only process new trips based on pickup datetime\n  where trips.pickup_datetime > (select max(pickup_datetime) from {{ this }})\n{% endif %}\n", "04-dbt/taxi_rides_ny/models/marts/schema.yml": "models:\n  - name: dim_zones\n    description: Taxi zone dimension table with location details\n    columns:\n      - name: location_id\n        description: Unique identifier for each taxi zone\n        data_tests:\n          - unique\n          - not_null\n      - name: borough\n        description: NYC borough name\n      - name: zone\n        description: Specific zone name within the borough\n      - name: service_zone\n        description: Service zone classification\n\n  - name: dim_vendors\n    description: Taxi technology vendor dimension table\n    columns:\n      - name: vendor_id\n        description: Unique vendor identifier\n        data_tests:\n          - unique\n          - not_null\n      - name: vendor_name\n        description: Company name of the vendor\n\n  - name: fct_trips\n    description: Fact table with all taxi trips including trip and payment details\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: trip_id\n        description: Unique trip identifier\n        data_type: string\n        data_tests:\n          - unique\n          - not_null\n      - name: vendor_id\n        description: Taxi technology provider\n        data_type: integer\n        data_tests:\n          - not_null\n      - name: service_type\n        description: Type of taxi service (Green or Yellow)\n        data_type: string\n        data_tests:\n          - accepted_values:\n              arguments:\n                values: ['Green', 'Yellow']\n          - not_null\n      - name: rate_code_id\n        description: Final rate code\n        data_type: integer\n      - name: pickup_location_id\n        description: TLC Taxi Zone where trip started\n        data_type: integer\n        data_tests:\n          - relationships:\n              arguments:\n                to: ref('dim_zones')\n                field: location_id\n      - name: pickup_borough\n        description: NYC borough where trip started\n        data_type: string\n      - name: pickup_zone\n        description: Specific zone where trip started\n        data_type: string\n      - name: dropoff_location_id\n        description: TLC Taxi Zone where trip ended\n        data_type: integer\n        data_tests:\n          - relationships:\n              arguments:\n                to: ref('dim_zones')\n                field: location_id\n      - name: dropoff_borough\n        description: NYC borough where trip ended\n        data_type: string\n      - name: dropoff_zone\n        description: Specific zone where trip ended\n        data_type: string\n      - name: pickup_datetime\n        description: Timestamp when meter was engaged\n        data_type: timestamp\n        data_tests:\n          - not_null\n      - name: dropoff_datetime\n        description: Timestamp when meter was disengaged\n        data_type: timestamp\n      - name: store_and_fwd_flag\n        description: Trip record stored in vehicle memory (Y/N)\n        data_type: string\n      - name: passenger_count\n        description: Number of passengers\n        data_type: integer\n      - name: trip_distance\n        description: Trip distance in miles\n        data_type: numeric\n      - name: trip_type\n        description: Trip type (1=Street-hail, 2=Dispatch)\n        data_type: integer\n      - name: trip_duration_minutes\n        description: Trip duration in minutes (calculated using cross-database macro)\n        data_type: bigint\n      - name: fare_amount\n        description: Time and distance fare\n        data_type: numeric\n      - name: extra\n        description: Miscellaneous extras and surcharges\n        data_type: numeric\n      - name: mta_tax\n        description: MTA tax\n        data_type: numeric\n      - name: tip_amount\n        description: Tip amount (credit card only)\n        data_type: numeric\n      - name: tolls_amount\n        description: Total tolls paid\n        data_type: numeric\n      - name: ehail_fee\n        description: E-hail service fee\n        data_type: numeric\n      - name: improvement_surcharge\n        description: Improvement surcharge\n        data_type: numeric\n      - name: total_amount\n        description: Total amount charged\n        data_type: numeric\n        data_tests:\n          - not_null\n      - name: payment_type\n        description: Payment method code\n        data_type: integer\n      - name: payment_type_description\n        description: Human-readable payment method description\n        data_type: string", "04-dbt/loi-giai.patch": "diff --git a/taxi_rides_ny/models/intermediate/int_trips.sql b/taxi_rides_ny/models/intermediate/int_trips.sql\nindex f6d4a9e..61f7ac9 100755\n--- a/taxi_rides_ny/models/intermediate/int_trips.sql\n+++ b/taxi_rides_ny/models/intermediate/int_trips.sql\n@@ -15,6 +15,8 @@ cleaned_and_enriched as (\n         -- Generate unique trip identifier (surrogate key pattern)\n         {{ dbt_utils.generate_surrogate_key(['u.vendor_id', 'u.pickup_datetime', 'u.pickup_location_id', 'u.service_type']) }} as trip_id,\n \n+        u.batch_id,\n+\n         -- Identifiers\n         u.vendor_id,\n         u.service_type,\ndiff --git a/taxi_rides_ny/models/intermediate/int_trips_unioned.sql b/taxi_rides_ny/models/intermediate/int_trips_unioned.sql\nindex 1e72c50..d039e99 100755\n--- a/taxi_rides_ny/models/intermediate/int_trips_unioned.sql\n+++ b/taxi_rides_ny/models/intermediate/int_trips_unioned.sql\n@@ -3,6 +3,7 @@\n \n with green_trips as (\n     select\n+        batch_id,\n         vendor_id,\n         rate_code_id,\n         pickup_location_id,\n@@ -28,6 +29,7 @@ with green_trips as (\n \n yellow_trips as (\n     select\n+        batch_id,\n         vendor_id,\n         rate_code_id,\n         pickup_location_id,\ndiff --git a/taxi_rides_ny/models/marts/fct_trips.sql b/taxi_rides_ny/models/marts/fct_trips.sql\nindex 110828b..84c6a55 100755\n--- a/taxi_rides_ny/models/marts/fct_trips.sql\n+++ b/taxi_rides_ny/models/marts/fct_trips.sql\n@@ -1,8 +1,8 @@\n {{\n   config(\n     materialized='incremental',\n-    unique_key='trip_id',\n-    incremental_strategy='merge',\n+    unique_key='batch_id',\n+    incremental_strategy='delete+insert',\n     on_schema_change='append_new_columns'  )\n }}\n \n@@ -13,6 +13,7 @@\n select\n     -- Trip identifiers\n     trips.trip_id,\n+    trips.batch_id,\n     trips.vendor_id,\n     trips.service_type,\n     trips.rate_code_id,\n@@ -56,6 +57,7 @@ left join {{ ref('dim_zones') }} as dz\n     on trips.dropoff_location_id = dz.location_id\n \n {% if is_incremental() %}\n-  -- Only process new trips based on pickup datetime\n-  where trips.pickup_datetime > (select max(pickup_datetime) from {{ this }})\n+  -- Lô chưa có thì nạp. Muốn nạp lại một lô: --vars '{reload: \"2019-02\"}'\n+  where trips.batch_id not in (select distinct batch_id from {{ this }})\n+  {% if var('reload', none) %} or trips.batch_id like '%{{ var(\"reload\") }}%' {% endif %}\n {% endif %}\ndiff --git a/taxi_rides_ny/models/marts/schema.yml b/taxi_rides_ny/models/marts/schema.yml\nindex e9cfd3a..40540ad 100755\n--- a/taxi_rides_ny/models/marts/schema.yml\n+++ b/taxi_rides_ny/models/marts/schema.yml\n@@ -37,6 +37,11 @@ models:\n         data_tests:\n           - unique\n           - not_null\n+      - name: batch_id\n+        description: File nguồn của lô nạp\n+        data_type: string\n+        data_tests:\n+          - not_null\n       - name: vendor_id\n         description: Taxi technology provider\n         data_type: integer\ndiff --git a/taxi_rides_ny/models/staging/stg_green_tripdata.sql b/taxi_rides_ny/models/staging/stg_green_tripdata.sql\nindex 2621932..d320992 100755\n--- a/taxi_rides_ny/models/staging/stg_green_tripdata.sql\n+++ b/taxi_rides_ny/models/staging/stg_green_tripdata.sql\n@@ -4,6 +4,9 @@ with source as (\n \n renamed as (\n     select\n+        -- lô nạp: tên file nguồn, do ta kiểm soát, không phải do đồng hồ taxi\n+        filename as batch_id,\n+\n         -- identifiers\n         cast(vendorid as integer) as vendor_id,\n         {{ safe_cast('ratecodeid', 'integer') }} as rate_code_id,\ndiff --git a/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql b/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql\nindex 9419819..0208fe9 100755\n--- a/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql\n+++ b/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql\n@@ -4,6 +4,9 @@ with source as (\n \n renamed as (\n     select\n+        -- lô nạp: tên file nguồn, do ta kiểm soát, không phải do đồng hồ taxi\n+        filename as batch_id,\n+\n         -- identifiers (standardized naming for consistency across yellow/green)\n         cast(vendorid as integer) as vendor_id,\n         cast(ratecodeid as integer) as rate_code_id,\n", "08-dlt/taxi_pipeline.py": "\"\"\"Workshop dlt: REST API phân trang -> DuckDB, schema tự suy ra.\n\n  python 08-dlt/taxi_pipeline.py          # API thật của khoá học\n  python 08-dlt/taxi_pipeline.py --mock   # API giả chạy local, xem mock_api.py\n\"\"\"\nimport subprocess\nimport sys\nimport time\n\nimport dlt\nfrom dlt.sources.rest_api import rest_api_source\n\nBASE = \"https://us-central1-dlthub-analytics.cloudfunctions.net/\"\nif \"--mock\" in sys.argv:\n    server = subprocess.Popen([sys.executable, __file__.replace(\"taxi_pipeline\", \"mock_api\")])\n    import atexit; atexit.register(server.kill)\n    time.sleep(3)\n    BASE = \"http://127.0.0.1:9999/\"\n\nsource = rest_api_source({\n    \"client\": {\"base_url\": BASE},\n    \"resources\": [{\n        \"name\": \"trips\",\n        \"endpoint\": {\n            \"path\": \"data_engineering_zoomcamp_api\",\n            \"paginator\": {\"type\": \"page_number\", \"base_page\": 1, \"page_param\": \"page\",\n                          \"total_path\": None, \"stop_after_empty_page\": True},\n        },\n        \"write_disposition\": \"replace\",\n    }],\n})\npipeline = dlt.pipeline(\"taxi_pipeline\", destination=dlt.destinations.duckdb(\"/data/dlt_taxi.duckdb\"), dataset_name=\"taxi\")\nprint(pipeline.run(source))\n\nwith pipeline.sql_client() as c:\n    print(\"Schema dlt suy ra:\", [x[0] for x in c.execute_sql(\n        \"SELECT column_name FROM information_schema.columns WHERE table_name = 'trips' AND table_schema = 'taxi'\")])\n    print(\"Q1 khoảng ngày  :\", c.execute_sql(\"SELECT min(trip_pickup_date_time), max(trip_pickup_date_time), count(*) FROM trips\")[0])\n    print(\"Q2 trả bằng thẻ :\", c.execute_sql(\"SELECT round(100.0 * avg((payment_type ILIKE 'credit')::int), 2) FROM trips\")[0])\n    print(\"Q3 tổng tip     :\", c.execute_sql(\"SELECT round(sum(tip_amt), 2) FROM trips\")[0])\n", "05-bruin/pipeline/assets/staging/trips.sql": "/* @bruin\nname: staging.trips\ntype: duckdb.sql\n\ndepends:\n  - ingestion.trips\n  - ingestion.payment_lookup\n\nmaterialization:\n  type: table\n  strategy: time_interval\n  incremental_key: pickup_datetime\n  time_granularity: timestamp\n\ncolumns:\n  - name: pickup_datetime\n    type: timestamp\n    checks:\n      - name: not_null\n\ncustom_checks:\n  - name: co_du_lieu\n    query: SELECT count(*) > 0 FROM staging.trips\n    value: 1\n@bruin */\n\n-- Tầng ingestion là append nên chạy lại sẽ có dòng trùng; QUALIFY ở đây dọn chúng.\nSELECT t.pickup_datetime, t.dropoff_datetime, t.pulocationid, t.dolocationid,\n       t.fare_amount, t.taxi_type, p.payment_type_name\nFROM ingestion.trips t\nLEFT JOIN ingestion.payment_lookup p ON t.payment_type = p.payment_type_id\nWHERE t.pickup_datetime >= '{{ start_datetime }}'\n  AND t.pickup_datetime <= '{{ end_datetime }}'\nQUALIFY row_number() OVER (\n  PARTITION BY t.pickup_datetime, t.dropoff_datetime, t.pulocationid, t.dolocationid, t.fare_amount, t.taxi_type\n  ORDER BY t.payment_type) = 1\n", "06-spark/internals.py": "\"\"\"Phần đáng tiền của module Spark: shuffle, broadcast join, skew. Đọc plan thay vì học API.\n\nThêm `--ui` để giữ session, mở http://localhost:4040 xem DAG/stage.\n\"\"\"\nimport sys\nimport time\n\nfrom pyspark.sql import SparkSession, functions as F\n\nspark = (SparkSession.builder.master(\"local[4]\").appName(\"internals\")\n         .config(\"spark.driver.memory\", \"2g\").config(\"spark.sql.shuffle.partitions\", 8)\n         .config(\"spark.ui.showConsoleProgress\", \"false\").getOrCreate())\nspark.sparkContext.setLogLevel(\"ERROR\")\ntrips = spark.read.parquet(\"/data/raw/yellow_2024/*.parquet\").select(\"PULocationID\", \"total_amount\")  # chỉ cột cần\nzones = spark.read.csv(\"/data/raw/taxi_zone_lookup.csv\", header=True, inferSchema=True)\n\n\ndef plan(df, *keep):\n    text = df._jdf.queryExecution().executedPlan().toString()\n    for line in text.splitlines():\n        if any(k in line for k in keep):\n            print(\"   \", line.strip()[:130])\n\n\ndef timed(label, df):\n    t = time.time()\n    df.write.format(\"noop\").mode(\"overwrite\").save()  # chạy hết job mà không tốn công ghi\n    print(f\"  {label}: {time.time()-t:.1f}s\")\n\n\nprint(\"\\n1) LAZY: transformation không chạy gì, action mới chạy\")\nt = time.time(); f = trips.filter(\"total_amount > 100\").select(\"PULocationID\"); print(f\"  filter+select: {time.time()-t:.3f}s\")\nt = time.time(); f.count(); print(f\"  count()      : {time.time()-t:.1f}s\")\n\nprint(\"\\n2) GROUP BY = partial agg trên từng partition -> shuffle (Exchange) -> final agg\")\ng = trips.groupBy(\"PULocationID\").agg(F.sum(\"total_amount\"))\nplan(g, \"HashAggregate\", \"Exchange\")\n\nprint(\"\\n3) JOIN: cùng kết quả, hai chiến lược\")\non = trips.PULocationID == zones.LocationID\nbj = trips.join(F.broadcast(zones), on)\nspark.conf.set(\"spark.sql.autoBroadcastJoinThreshold\", -1)\nsmj = trips.join(zones.hint(\"merge\"), on)\nprint(\"  broadcast:\"); plan(bj, \"Join\", \"Exchange\")\nprint(\"  sort-merge:\"); plan(smj, \"Join\", \"Exchange\", \"Sort \")\ntimed(\"broadcast join  (không shuffle bảng lớn)\", bj)\ntimed(\"sort-merge join (shuffle + sort cả hai) \", smj)\n\nprint(\"\\n4) SKEW: vài key chiếm phần lớn dữ liệu -> 1 task chạy mãi không xong\")\ntotal = trips.count()\nfor r in trips.groupBy(\"PULocationID\").count().orderBy(F.desc(\"count\")).limit(5).collect():\n    print(f\"  zone {r[0]}: {r[1]/total:.1%}\")\n\nif \"--ui\" in sys.argv:\n    input(\"Mở http://localhost:4040, Enter để thoát...\")\n", "07-streaming/jobs/green_job.py": "\"\"\"Ba job Flink của bài tập module 7: flink run -py /opt/jobs/green_job.py tumbling|session|tips\"\"\"\nimport sys\n\nfrom pyflink.datastream import StreamExecutionEnvironment\nfrom pyflink.table import StreamTableEnvironment\n\nJOBS = {\n    \"tumbling\": (\"pickups_5min\", \"window_start TIMESTAMP(3), pulocationid INT, num_trips BIGINT, PRIMARY KEY (window_start, pulocationid) NOT ENFORCED\", \"\"\"\n        SELECT window_start, PULocationID, COUNT(*)\n        FROM TABLE(TUMBLE(TABLE trips, DESCRIPTOR(ts), INTERVAL '5' MINUTE))\n        GROUP BY window_start, window_end, PULocationID\"\"\"),\n    \"session\": (\"pickup_sessions\", \"window_start TIMESTAMP(3), window_end TIMESTAMP(3), pulocationid INT, num_trips BIGINT, PRIMARY KEY (window_start, pulocationid) NOT ENFORCED\", \"\"\"\n        SELECT window_start, window_end, PULocationID, COUNT(*)\n        FROM TABLE(SESSION(TABLE trips PARTITION BY PULocationID, DESCRIPTOR(ts), INTERVAL '5' MINUTE))\n        GROUP BY window_start, window_end, PULocationID\"\"\"),\n    \"tips\": (\"tips_hourly\", \"window_start TIMESTAMP(3), total_tips DOUBLE, PRIMARY KEY (window_start) NOT ENFORCED\", \"\"\"\n        SELECT window_start, SUM(tip_amount)\n        FROM TABLE(TUMBLE(TABLE trips, DESCRIPTOR(ts), INTERVAL '1' HOUR))\n        GROUP BY window_start, window_end\"\"\"),\n}\nsink, columns, query = JOBS[sys.argv[1]]\n\nenv = StreamExecutionEnvironment.get_execution_environment()\nenv.enable_checkpointing(10_000)\nenv.set_parallelism(1)  # topic có 1 partition; subtask rảnh sẽ giữ watermark đứng yên\nt_env = StreamTableEnvironment.create(env)\nt_env.get_config().set(\"pipeline.name\", f\"green-{sys.argv[1]}\")\n\nt_env.execute_sql(\"\"\"\n    CREATE TABLE trips (\n        lpep_pickup_datetime VARCHAR, PULocationID INT, trip_distance DOUBLE, tip_amount DOUBLE,\n        ts AS TO_TIMESTAMP(lpep_pickup_datetime, 'yyyy-MM-dd HH:mm:ss'),\n        WATERMARK FOR ts AS ts - INTERVAL '5' SECOND\n    ) WITH ('connector' = 'kafka', 'topic' = 'green-trips', 'properties.bootstrap.servers' = 'redpanda:29092',\n            'scan.startup.mode' = 'earliest-offset', 'format' = 'json')\"\"\")\nt_env.execute_sql(f\"\"\"\n    CREATE TABLE {sink} ({columns}) WITH (\n        'connector' = 'jdbc', 'url' = 'jdbc:postgresql://postgres:5432/ny_taxi', 'table-name' = '{sink}',\n        'username' = 'root', 'password' = 'root', 'driver' = 'org.postgresql.Driver')\"\"\")\nt_env.execute_sql(f\"INSERT INTO {sink} {query}\")\n", "09-ship/Dockerfile": "# Đóng gói DUY NHẤT job ingest (không phải cả hộp đồ nghề). Build từ thư mục gốc:\n#   docker build -f 09-ship/Dockerfile -t taxi-ingest .\nFROM python:3.12-slim\nRUN pip install --no-cache-dir click==8.* \"psycopg[binary]==3.*\" pyarrow\nRUN useradd -m app\nCOPY 01-docker-sql-terraform/ingest.py /app/ingest.py\nUSER app\nENTRYPOINT [\"python\", \"/app/ingest.py\"]\n", "09-ship/test_ingest.py": "\"\"\"Test tính chất quan trọng nhất của một pipeline: chạy lại an toàn.\"\"\"\nimport os\nimport sys\nfrom datetime import datetime\nfrom pathlib import Path\n\nimport psycopg\nimport pyarrow as pa\nimport pyarrow.parquet as pq\nimport pytest\nfrom click.testing import CliRunner\n\nsys.path.insert(0, str(Path(__file__).parents[1] / \"01-docker-sql-terraform\"))\nfrom ingest import run\n\nDSN = os.getenv(\"PG_DSN\", \"postgresql://root:root@postgres:5432/ny_taxi\")\nTABLE = \"test_ingest\"\n\n\n@pytest.fixture(autouse=True)\ndef clean():\n    with psycopg.connect(DSN, autocommit=True) as c:\n        c.execute(f\"DROP TABLE IF EXISTS {TABLE}\")\n        yield c\n        c.execute(f\"DROP TABLE IF EXISTS {TABLE}\")\n\n\ndef load(tmp_path, rows, partition):\n    f = tmp_path / \"x.parquet\"\n    pq.write_table(pa.table({\"PickupAt\": [datetime(2025, 1, 1)] * rows, \"Fare\": [1.5] * rows, \"Note\": [None, *[\"a,b\"] * (rows - 1)]}), f)\n    return CliRunner().invoke(run, [\"--file\", str(f), \"--table\", TABLE, \"--partition\", partition, \"--dsn\", DSN])\n\n\ndef count(c):\n    return c.execute(f\"SELECT count(*) FROM {TABLE}\").fetchone()[0]\n\n\ndef test_rerun_does_not_duplicate(tmp_path, clean):\n    for _ in range(2):\n        assert load(tmp_path, 3, \"2025-01\").exit_code == 0\n    assert count(clean) == 3\n\n\ndef test_partitions_are_independent(tmp_path, clean):\n    load(tmp_path, 3, \"2025-01\")\n    load(tmp_path, 2, \"2025-02\")\n    load(tmp_path, 5, \"2025-01\")  # backfill tháng 1 không được đụng tháng 2\n    assert count(clean) == 7\n\n\ndef test_failure_keeps_old_data(tmp_path, clean):\n    load(tmp_path, 3, \"2025-01\")\n    clean.execute(f\"ALTER TABLE {TABLE} ADD CONSTRAINT max_fare CHECK (fare < 1) NOT VALID\")\n    assert load(tmp_path, 4, \"2025-01\").exit_code != 0\n    assert count(clean) == 3  # DELETE đã rollback cùng COPY lỗi\n", ".github/workflows/ci.yml": "name: ci\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:17-alpine\n        env: { POSTGRES_USER: root, POSTGRES_PASSWORD: root, POSTGRES_DB: ny_taxi }\n        ports: [\"5432:5432\"]\n        options: --health-cmd \"pg_isready -U root\" --health-interval 3s --health-retries 20\n    env:\n      PG_DSN: postgresql://root:root@localhost:5432/ny_taxi\n    steps:\n      - uses: actions/checkout@v4\n      - uses: astral-sh/setup-uv@v6\n      - run: uv run --no-project --python 3.12 --with click,pyarrow,pytest,\"psycopg[binary]\" pytest 09-ship -q\n      - run: docker build -f 09-ship/Dockerfile -t taxi-ingest .\n", "10-capstone/ingest.py": "\"\"\"Extract + Load: động đất toàn cầu từ USGS (API công khai) -> tầng raw. Chạy lại tháng nào cũng an toàn (merge theo id).\n\n  python ingest.py 2026-01 2026-11\n\"\"\"\nimport sys\n\nimport dlt\nimport pandas as pd\nimport requests\n\nAPI = \"https://earthquake.usgs.gov/fdsnws/event/1/query\"\n\n\n@dlt.resource(name=\"earthquakes\", primary_key=\"id\", write_disposition=\"merge\")\ndef earthquakes(first: str, last: str):\n    for month in pd.period_range(first, last, freq=\"M\"):\n        r = requests.get(API, timeout=60, params={\n            \"format\": \"geojson\", \"minmagnitude\": 4.5, \"limit\": 20000,\n            \"starttime\": month.start_time.date(), \"endtime\": (month + 1).start_time.date()})\n        r.raise_for_status()\n        for f in r.json()[\"features\"]:\n            lon, lat, depth = f[\"geometry\"][\"coordinates\"]\n            p = f[\"properties\"]\n            yield {\"id\": f[\"id\"], \"time_ms\": p[\"time\"], \"updated_ms\": p[\"updated\"], \"place\": p[\"place\"],\n                   \"mag\": float(p[\"mag\"]), \"tsunami\": p[\"tsunami\"], \"lon\": float(lon), \"lat\": float(lat),\n                   \"depth_km\": None if depth is None else float(depth)}\n\n\nif __name__ == \"__main__\":\n    pipeline = dlt.pipeline(\"quakes\", destination=dlt.destinations.duckdb(\"/data/quakes.duckdb\"), dataset_name=\"raw\")\n    print(pipeline.run(earthquakes(*sys.argv[1:3])))\n", "10-capstone/dbt/models/fct_earthquakes.sql": "select\n    id as event_id,\n    epoch_ms(time_ms) as occurred_at,\n    place,\n    -- \"35 km SSW of Hualien City, Taiwan\" -> \"Taiwan\"\n    trim(coalesce(nullif(split_part(place, ',', -1), ''), 'Unknown')) as region,\n    mag as magnitude,\n    case when mag < 5 then 'light' when mag < 6 then 'moderate' when mag < 7 then 'strong' else 'major' end as severity,\n    depth_km, lat, lon,\n    tsunami = 1 as has_tsunami_flag\nfrom {{ source('raw', 'earthquakes') }}\n", "10-capstone/dbt/models/mart_daily.sql": "select cast(occurred_at as date) as day, severity, count(*) as quakes, max(magnitude) as max_magnitude\nfrom {{ ref('fct_earthquakes') }}\ngroup by 1, 2\n", "10-capstone/dashboard.py": "import duckdb\nimport streamlit as st\n\nst.set_page_config(page_title=\"Động đất toàn cầu\", layout=\"wide\")\n\n\ndef query(sql):\n    with duckdb.connect(\"/data/quakes.duckdb\", read_only=True) as con:  # mở rồi đóng ngay để không khoá file khi dbt ghi\n        return con.execute(sql).df()\n\n\ns = query(\"SELECT min(occurred_at) lo, max(occurred_at) hi, count(*) n, max(magnitude) top FROM fct_earthquakes\").iloc[0]\nst.title(\"Động đất toàn cầu, độ lớn từ 4.5\")\nst.caption(f\"Nguồn: USGS. {s.n:,} trận từ {s.lo:%d/%m/%Y} đến {s.hi:%d/%m/%Y}, mạnh nhất {s.top}.\")\n\nleft, right = st.columns(2)\nwith left:\n    st.subheader(\"Số trận mỗi tuần\")\n    st.line_chart(query(\"SELECT date_trunc('week', day) AS tuan, sum(quakes)::int AS so_tran FROM mart_daily GROUP BY 1 ORDER BY 1\"),\n                  x=\"tuan\", y=\"so_tran\", x_label=\"Tuần\", y_label=\"Số trận\")\nwith right:\n    st.subheader(\"10 khu vực nhiều động đất nhất\")\n    st.bar_chart(query(\"SELECT region, count(*)::int AS so_tran FROM fct_earthquakes GROUP BY 1 ORDER BY 2 DESC LIMIT 10\"),\n                 x=\"region\", y=\"so_tran\", x_label=\"Khu vực\", y_label=\"Số trận\", horizontal=True, sort=\"-so_tran\")\n"}</script>
+<script>
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const files = JSON.parse(document.getElementById("files").textContent);
+const viewer = document.getElementById("viewer"), vcode = document.getElementById("vcode");
+
+async function copy(btn, text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { // clipboard API có thể bị chặn khi mở bằng file://
+    const t = Object.assign(document.createElement("textarea"), { value: text });
+    (viewer.open ? viewer : document.body).append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  btn.textContent = "Đã chép"; setTimeout(() => (btn.textContent = "Chép"), 1500);
+}
+$$(".copy").forEach(b => b.onclick = () => copy(b, b.closest(".cmd").querySelector("code").textContent.trimEnd()));
+$$("a.file").forEach(a => a.onclick = e => {
+  e.preventDefault();
+  document.getElementById("vname").textContent = a.dataset.file;
+  vcode.textContent = files[a.dataset.file];
+  viewer.showModal(); vcode.parentElement.scrollTop = 0;
+});
+document.getElementById("vcopy").onclick = e => copy(e.target, vcode.textContent);
+document.getElementById("vclose").onclick = () => viewer.close();
+viewer.onclick = e => { if (e.target === viewer) viewer.close(); };
+
+const KEY = "giao-trinh" === "giao-trinh" ? "dezoomcamp-progress" : "dezoomcamp-giao-trinh", boxes = $$(".done input");
+let state = {}; try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+function paint() {
+  boxes.forEach(b => { b.checked = !!state[b.dataset.block];
+    document.querySelector(`nav a[data-block="${b.dataset.block}"]`).classList.toggle("ok", b.checked); });
+  const n = boxes.filter(b => b.checked).length;
+  document.getElementById("ptext").textContent = `Đã xong ${n}/${boxes.length} khối`;
+  document.getElementById("pbar").style.width = `${100 * n / boxes.length}%`;
+}
+boxes.forEach(b => b.onchange = () => { state[b.dataset.block] = b.checked; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} paint(); });
+paint();
+
+const heads = $$("section > h2"), links = new Map($$("nav a").map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+function track() {
+  const cur = heads.filter(h => h.getBoundingClientRect().top < 160).pop();
+  links.forEach(a => a.classList.remove("now")); if (cur) links.get(cur.id)?.classList.add("now");
+}
+addEventListener("scroll", track, { passive: true }); track();
+</script>
+</body>
+</html>

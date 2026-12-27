@@ -1,0 +1,4 @@
+quakes:
+  target: dev
+  outputs:
+    dev: { type: duckdb, path: /data/quakes.duckdb, schema: main, threads: 2 }

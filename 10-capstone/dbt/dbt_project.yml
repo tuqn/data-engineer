@@ -1,0 +1,8 @@
+name: quakes
+version: "1.0"
+profile: quakes
+models:
+  quakes:
+    +materialized: table
+flags:
+  require_generic_test_arguments_property: true

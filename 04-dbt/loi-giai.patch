@@ -1,0 +1,110 @@
+diff --git a/taxi_rides_ny/models/intermediate/int_trips.sql b/taxi_rides_ny/models/intermediate/int_trips.sql
+index f6d4a9e..61f7ac9 100755
+--- a/taxi_rides_ny/models/intermediate/int_trips.sql
++++ b/taxi_rides_ny/models/intermediate/int_trips.sql
+@@ -15,6 +15,8 @@ cleaned_and_enriched as (
+         -- Generate unique trip identifier (surrogate key pattern)
+         {{ dbt_utils.generate_surrogate_key(['u.vendor_id', 'u.pickup_datetime', 'u.pickup_location_id', 'u.service_type']) }} as trip_id,
+ 
++        u.batch_id,
++
+         -- Identifiers
+         u.vendor_id,
+         u.service_type,
+diff --git a/taxi_rides_ny/models/intermediate/int_trips_unioned.sql b/taxi_rides_ny/models/intermediate/int_trips_unioned.sql
+index 1e72c50..d039e99 100755
+--- a/taxi_rides_ny/models/intermediate/int_trips_unioned.sql
++++ b/taxi_rides_ny/models/intermediate/int_trips_unioned.sql
+@@ -3,6 +3,7 @@
+ 
+ with green_trips as (
+     select
++        batch_id,
+         vendor_id,
+         rate_code_id,
+         pickup_location_id,
+@@ -28,6 +29,7 @@ with green_trips as (
+ 
+ yellow_trips as (
+     select
++        batch_id,
+         vendor_id,
+         rate_code_id,
+         pickup_location_id,
+diff --git a/taxi_rides_ny/models/marts/fct_trips.sql b/taxi_rides_ny/models/marts/fct_trips.sql
+index 110828b..84c6a55 100755
+--- a/taxi_rides_ny/models/marts/fct_trips.sql
++++ b/taxi_rides_ny/models/marts/fct_trips.sql
+@@ -1,8 +1,8 @@
+ {{
+   config(
+     materialized='incremental',
+-    unique_key='trip_id',
+-    incremental_strategy='merge',
++    unique_key='batch_id',
++    incremental_strategy='delete+insert',
+     on_schema_change='append_new_columns'  )
+ }}
+ 
+@@ -13,6 +13,7 @@
+ select
+     -- Trip identifiers
+     trips.trip_id,
++    trips.batch_id,
+     trips.vendor_id,
+     trips.service_type,
+     trips.rate_code_id,
+@@ -56,6 +57,7 @@ left join {{ ref('dim_zones') }} as dz
+     on trips.dropoff_location_id = dz.location_id
+ 
+ {% if is_incremental() %}
+-  -- Only process new trips based on pickup datetime
+-  where trips.pickup_datetime > (select max(pickup_datetime) from {{ this }})
++  -- Lô chưa có thì nạp. Muốn nạp lại một lô: --vars '{reload: "2019-02"}'
++  where trips.batch_id not in (select distinct batch_id from {{ this }})
++  {% if var('reload', none) %} or trips.batch_id like '%{{ var("reload") }}%' {% endif %}
+ {% endif %}
+diff --git a/taxi_rides_ny/models/marts/schema.yml b/taxi_rides_ny/models/marts/schema.yml
+index e9cfd3a..40540ad 100755
+--- a/taxi_rides_ny/models/marts/schema.yml
++++ b/taxi_rides_ny/models/marts/schema.yml
+@@ -37,6 +37,11 @@ models:
+         data_tests:
+           - unique
+           - not_null
++      - name: batch_id
++        description: File nguồn của lô nạp
++        data_type: string
++        data_tests:
++          - not_null
+       - name: vendor_id
+         description: Taxi technology provider
+         data_type: integer
+diff --git a/taxi_rides_ny/models/staging/stg_green_tripdata.sql b/taxi_rides_ny/models/staging/stg_green_tripdata.sql
+index 2621932..d320992 100755
+--- a/taxi_rides_ny/models/staging/stg_green_tripdata.sql
++++ b/taxi_rides_ny/models/staging/stg_green_tripdata.sql
+@@ -4,6 +4,9 @@ with source as (
+ 
+ renamed as (
+     select
++        -- lô nạp: tên file nguồn, do ta kiểm soát, không phải do đồng hồ taxi
++        filename as batch_id,
++
+         -- identifiers
+         cast(vendorid as integer) as vendor_id,
+         {{ safe_cast('ratecodeid', 'integer') }} as rate_code_id,
+diff --git a/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql b/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql
+index 9419819..0208fe9 100755
+--- a/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql
++++ b/taxi_rides_ny/models/staging/stg_yellow_tripdata.sql
+@@ -4,6 +4,9 @@ with source as (
+ 
+ renamed as (
+     select
++        -- lô nạp: tên file nguồn, do ta kiểm soát, không phải do đồng hồ taxi
++        filename as batch_id,
++
+         -- identifiers (standardized naming for consistency across yellow/green)
+         cast(vendorid as integer) as vendor_id,
+         cast(ratecodeid as integer) as rate_code_id,
